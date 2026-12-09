@@ -22,7 +22,7 @@ select
   'From building foundational programs in C and C++ during BCA to architecting full-stack web applications and real-world management systems during MCA at Karpagam Academy of Higher Education, I continually refine my engineering craft through hands-on projects and internships.',
   'MCA – Karpagam Academy of Higher Education, Coimbatore',
   'Tamil Nadu, India',
-  'kaliraj.dev@example.com',
+  'kaliraj412005@gmail.com',
   'Available for Full-Time Roles & Internships',
   true,
   'published'
@@ -200,7 +200,7 @@ insert into public.social_links (platform, label, url, icon_key, display_order, 
 select * from (values
   ('GitHub', 'GitHub', 'https://github.com/kaliraj-c', 'github', 1, true, 'published'),
   ('LinkedIn', 'LinkedIn', 'https://www.linkedin.com/in/kaliraj-c', 'linkedin', 2, true, 'published'),
-  ('Email', 'Email', 'mailto:kaliraj.dev@example.com', 'mail', 3, true, 'published')
+  ('Email', 'Email', 'mailto:kaliraj412005@gmail.com', 'mail', 3, true, 'published')
 ) as v(platform, label, url, icon_key, display_order, is_visible, status)
 where not exists (select 1 from public.social_links);
 
@@ -216,7 +216,7 @@ select
   'kaliraj-c',
   true,
   true,
-  'dark',
+  'light',
   false,
   1,
   timezone('utc', now())

@@ -18,7 +18,7 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 export function ThemeProvider({
   children,
-  defaultTheme = "dark",
+  defaultTheme = "light",
 }: {
   children: React.ReactNode;
   defaultTheme?: Theme;
@@ -26,7 +26,7 @@ export function ThemeProvider({
   const [theme, setThemeState] = useState<Theme>(defaultTheme);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("portfolio-theme") as Theme | null;
+    const saved = window.localStorage.getItem("kaliraj-portfolio-theme") as Theme | null;
     const initial = saved === "light" || saved === "dark" ? saved : defaultTheme;
     setThemeState(initial);
     document.documentElement.classList.toggle("dark", initial === "dark");
@@ -34,7 +34,7 @@ export function ThemeProvider({
 
   const setTheme = (next: Theme) => {
     setThemeState(next);
-    window.localStorage.setItem("portfolio-theme", next);
+    window.localStorage.setItem("kaliraj-portfolio-theme", next);
     document.documentElement.classList.toggle("dark", next === "dark");
   };
 

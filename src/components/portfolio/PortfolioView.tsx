@@ -55,6 +55,14 @@ function formatBytes(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function normalizeHref(url: string) {
+  const trimmed = url.trim();
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("mailto:")) {
+    return trimmed;
+  }
+  return `https://${trimmed}`;
+}
+
 export function PortfolioView({
   data,
   isPreviewMode = false,
@@ -164,7 +172,7 @@ export function PortfolioView({
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-blue-500/30">
         {isPreviewMode && (
-          <div className="sticky top-0 z-50 border-b border-amber-500/30 bg-amber-500/15 px-4 py-2 text-center text-xs font-medium text-amber-200 backdrop-blur-md">
+          <div className="sticky top-0 z-50 border-b border-amber-500/30 bg-amber-500/15 px-4 py-2 text-center text-xs font-medium text-amber-800 dark:text-amber-200 backdrop-blur-md">
             Draft Preview Mode — Unpublished edits are visible only to you until you click Publish in the Admin Dashboard.
           </div>
         )}
@@ -261,13 +269,13 @@ export function PortfolioView({
               className="lg:col-span-7"
             >
               {settings.showAvailabilityBadge && profile.isAvailable && profile.availabilityStatus && (
-                <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-400">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                   <span>{profile.availabilityStatus}</span>
                 </div>
               )}
 
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-blue-500 sm:text-sm">
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400 sm:text-sm">
                 {profile.roleTitle}
               </p>
 
@@ -282,13 +290,13 @@ export function PortfolioView({
               <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-[var(--text-secondary)]">
                 {profile.location && (
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4 text-blue-500" />
+                    <MapPin className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                     {profile.location}
                   </span>
                 )}
                 {profile.educationSummary && (
                   <span className="inline-flex items-center gap-1.5">
-                    <GraduationCap className="h-4 w-4 text-indigo-400" />
+                    <GraduationCap className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                     {profile.educationSummary}
                   </span>
                 )}
@@ -329,18 +337,21 @@ export function PortfolioView({
 
               {/* Social Links Row */}
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                {socialLinks.map((link: SocialLinkRecord) => (
-                  <a
-                    key={link.id}
-                    href={link.url}
-                    target={link.url.startsWith("mailto:") ? undefined : "_blank"}
-                    rel={link.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition hover:border-blue-500/40 hover:text-[var(--text-primary)]"
-                  >
-                    {renderSocialIcon(link.iconKey)}
-                    <span>{link.label}</span>
-                  </a>
-                ))}
+                {socialLinks.map((link: SocialLinkRecord) => {
+                  const href = normalizeHref(link.url);
+                  return (
+                    <a
+                      key={link.id}
+                      href={href}
+                      target={href.startsWith("mailto:") ? undefined : "_blank"}
+                      rel={href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                      className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] shadow-sm backdrop-blur-md transition hover:border-blue-500/40 hover:text-[var(--text-primary)]"
+                    >
+                      {renderSocialIcon(link.iconKey)}
+                      <span>{link.label}</span>
+                    </a>
+                  );
+                })}
               </div>
             </motion.div>
 
@@ -379,7 +390,7 @@ export function PortfolioView({
                   </div>
                 </div>
 
-                <pre className="mt-5 overflow-x-auto rounded-2xl bg-black/30 p-4 font-mono text-xs leading-relaxed text-slate-300 dark:bg-black/45">
+                <pre className="mt-5 overflow-x-auto rounded-2xl border border-slate-200/70 bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100 dark:border-white/10 dark:bg-black/45">
                   <code>{`const developer = {
   name: "${profile.fullName}",
   focus: ["Full-Stack", "Java", "Next.js"],
@@ -578,20 +589,20 @@ export function PortfolioView({
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
                       />
                     ) : (
-                      <div className="flex h-full w-full flex-col justify-between p-6 bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950/60">
+                      <div className="flex h-full w-full flex-col justify-between p-6 bg-gradient-to-br from-blue-50/90 via-white/80 to-indigo-100/80 dark:from-slate-900 dark:via-slate-900 dark:to-blue-950/60">
                         <div className="flex items-center justify-between">
-                          <span className="font-mono text-xs text-blue-400">{`0${index + 1} / PROJECT`}</span>
-                          <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] text-slate-300">
+                          <span className="font-mono text-xs text-blue-600 dark:text-blue-400">{`0${index + 1} / PROJECT`}</span>
+                          <span className="rounded-full border border-slate-200 bg-white/80 px-2.5 py-0.5 text-[11px] text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
                             {project.projectStatus}
                           </span>
                         </div>
                         <div>
-                          <p className="text-xl font-semibold text-white">{project.title}</p>
-                          <p className="mt-1 line-clamp-2 text-xs text-slate-400">{project.summary}</p>
+                          <p className="text-xl font-semibold text-slate-900 dark:text-white">{project.title}</p>
+                          <p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-400">{project.summary}</p>
                         </div>
                       </div>
                     )}
-                    <span className="absolute right-4 top-4 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+                    <span className="absolute right-4 top-4 rounded-full border border-slate-200/80 bg-white/85 px-3 py-1 text-[11px] font-medium text-slate-800 backdrop-blur-md dark:border-white/15 dark:bg-black/60 dark:text-white">
                       {project.projectStatus}
                     </span>
                   </div>
@@ -658,7 +669,7 @@ export function PortfolioView({
                   <div key={exp.id} className="surface-card rounded-2xl p-6">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-500/10 px-2.5 py-0.5 font-mono text-[11px] uppercase text-blue-400">
+                        <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-500/10 px-2.5 py-0.5 font-mono text-[11px] uppercase text-blue-600 dark:text-blue-400">
                           <Briefcase className="h-3 w-3" />
                           {exp.type.replace("_", " ")}
                         </span>
@@ -688,14 +699,14 @@ export function PortfolioView({
 
             {/* Education Column */}
             <div id="education">
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-indigo-400">Academic Background</p>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">Academic Background</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Education</h2>
               <div className="mt-8 space-y-5">
                 {education.map((edu) => (
                   <div key={edu.id} className="surface-card rounded-2xl p-6">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-500/10 px-2.5 py-0.5 font-mono text-[11px] uppercase text-indigo-400">
+                        <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-500/10 px-2.5 py-0.5 font-mono text-[11px] uppercase text-indigo-600 dark:text-indigo-400">
                           <GraduationCap className="h-3 w-3" />
                           Degree
                         </span>
@@ -807,13 +818,13 @@ export function PortfolioView({
 
               {linkedinLink && (
                 <a
-                  href={linkedinLink.url}
+                  href={normalizeHref(linkedinLink.url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="surface-card flex items-center justify-between rounded-2xl p-5 transition hover:border-blue-500/40"
                 >
                   <div className="flex items-center gap-3">
-                    <Linkedin className="h-5 w-5 text-blue-500" />
+                    <Linkedin className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                     <div>
                       <p className="text-xs text-[var(--text-secondary)]">LinkedIn</p>
                       <p className="text-sm font-semibold">Connect Professionally</p>
@@ -825,13 +836,13 @@ export function PortfolioView({
 
               {githubLink && (
                 <a
-                  href={githubLink.url}
+                  href={normalizeHref(githubLink.url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="surface-card flex items-center justify-between rounded-2xl p-5 transition hover:border-blue-500/40"
                 >
                   <div className="flex items-center gap-3">
-                    <Github className="h-5 w-5 text-indigo-400" />
+                    <Github className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
                     <div>
                       <p className="text-xs text-[var(--text-secondary)]">GitHub</p>
                       <p className="text-sm font-semibold">Review Code & Repositories</p>

@@ -274,7 +274,7 @@ create table if not exists public.website_settings (
   github_username text not null default 'kaliraj-c',
   show_github_section boolean not null default true,
   show_availability_badge boolean not null default true,
-  default_theme text not null default 'dark' check (default_theme in ('dark', 'light')),
+  default_theme text not null default 'light' check (default_theme in ('dark', 'light')),
   has_unpublished_changes boolean not null default false,
   current_publish_version integer not null default 1,
   last_draft_updated_at timestamptz,
