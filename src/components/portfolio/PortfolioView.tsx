@@ -626,30 +626,32 @@ export function PortfolioView({
                       </div>
                     </div>
 
-                    <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] pt-5">
-                      {project.githubUrl && (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium transition hover:border-blue-500/40"
-                        >
-                          <Github className="h-3.5 w-3.5" />
-                          <span>Source Code</span>
-                        </a>
-                      )}
-                      {project.liveDemoUrl && (
-                        <a
-                          href={project.liveDemoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-blue-500"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          <span>Live Demo</span>
-                        </a>
-                      )}
-                    </div>
+                    {(project.githubUrl || project.liveDemoUrl) && (
+                      <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] pt-5">
+                        {project.githubUrl && (
+                          <a
+                            href={normalizeHref(project.githubUrl)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium transition hover:border-blue-500/40"
+                          >
+                            <Github className="h-3.5 w-3.5" />
+                            <span>Source Code</span>
+                          </a>
+                        )}
+                        {project.liveDemoUrl && (
+                          <a
+                            href={normalizeHref(project.liveDemoUrl)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-blue-500"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            <span>Live Demo</span>
+                          </a>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </motion.article>
               ))}
@@ -683,10 +685,10 @@ export function PortfolioView({
                     <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">{exp.description}</p>
                     {exp.supportingUrl && (
                       <a
-                        href={exp.supportingUrl}
+                        href={normalizeHref(exp.supportingUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:underline"
+                        className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
                       >
                         <span>Reference</span>
                         <ExternalLink className="h-3 w-3" />
@@ -753,7 +755,7 @@ export function PortfolioView({
                     <div className="mt-4 flex flex-wrap gap-2">
                       {cert.credentialUrl && (
                         <a
-                          href={cert.credentialUrl}
+                          href={normalizeHref(cert.credentialUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:border-blue-500/40"

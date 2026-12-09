@@ -37,8 +37,8 @@ select * from (values
     'Automated online assessment and test-evaluation platform with timed quizzes, role-based access, and instant scoring.',
     'Designed and developed a comprehensive web-based Assessment Tool System supporting question banks, timed candidate assessments, automated grading, and detailed performance analytics for educators and recruiters.',
     array['Java', 'Next.js', 'React.js', 'PostgreSQL', 'Tailwind CSS'],
-    'https://github.com/kaliraj-c/assessment-tool-system',
-    '',
+    null,
+    null,
     'Completed',
     true,
     1,
@@ -50,8 +50,8 @@ select * from (values
     'Healthcare scheduling platform connecting patients and doctors with slot management and consultation tracking.',
     'Built a responsive Doctor Appointment System featuring doctor availability scheduling, patient booking workflows, appointment status tracking, and clinic administration controls backed by relational SQL storage.',
     array['React.js', 'Node.js', 'Express.js', 'MySQL', 'CSS'],
-    'https://github.com/kaliraj-c/doctor-appointment-system',
-    '',
+    null,
+    null,
     'Completed',
     true,
     2,
@@ -63,8 +63,8 @@ select * from (values
     'Personal finance and expense-tracking application with category budgets, monthly summaries, and spending insights.',
     'Created a Smart Budgeting Application enabling users to log daily transactions, configure category spending limits, monitor savings targets, and review clear monthly financial breakdowns.',
     array['Next.js', 'TypeScript', 'PostgreSQL', 'Tailwind CSS'],
-    'https://github.com/kaliraj-c/smart-budgeting-application',
-    '',
+    null,
+    null,
     'Completed',
     true,
     3,
@@ -76,8 +76,8 @@ select * from (values
     'Real-time stock tracking, supplier management, and low-inventory alert platform for retail and warehouse teams.',
     'Engineered a Smart Inventory Management solution supporting SKU catalog control, stock-in/stock-out audit logs, automated low-stock alerts, and printable inventory reporting.',
     array['Java', 'PHP', 'MySQL', 'JavaScript', 'HTML', 'CSS'],
-    'https://github.com/kaliraj-c/smart-inventory-management',
-    '',
+    null,
+    null,
     'Completed',
     true,
     4,
@@ -199,7 +199,7 @@ where not exists (select 1 from public.certifications);
 insert into public.social_links (platform, label, url, icon_key, display_order, is_visible, status)
 select * from (values
   ('GitHub', 'GitHub', 'https://github.com/kaliraj-c', 'github', 1, true, 'published'),
-  ('LinkedIn', 'LinkedIn', 'https://www.linkedin.com/in/kaliraj-c', 'linkedin', 2, true, 'published'),
+  ('LinkedIn', 'LinkedIn', 'https://www.linkedin.com/in/kaliraj-c-130bb628a/', 'linkedin', 2, true, 'published'),
   ('Email', 'Email', 'mailto:kaliraj412005@gmail.com', 'mail', 3, true, 'published')
 ) as v(platform, label, url, icon_key, display_order, is_visible, status)
 where not exists (select 1 from public.social_links);
