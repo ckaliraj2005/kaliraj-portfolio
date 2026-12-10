@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { MotionConfig, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import {
   ArrowRight,
   Award,
@@ -11,13 +11,15 @@ import {
   Check,
   Code2,
   Copy,
-  Download,
   ExternalLink,
   Eye,
+  FileDown,
   FileText,
+  FolderKanban,
   Github,
   Globe,
   GraduationCap,
+  Home,
   Layers,
   Linkedin,
   Mail,
@@ -30,6 +32,7 @@ import {
   Sparkles,
   Sun,
   Terminal,
+  User,
   X,
 } from "lucide-react";
 import type { PublishedPortfolioPayload, SocialLinkRecord } from "@/types/cms";
@@ -121,13 +124,13 @@ export function PortfolioView({
   const linkedinLink = socialLinks.find((s) => s.platform.toLowerCase().includes("linkedin"));
 
   const navItems = [
-    { label: "Home", href: "#home" },
-    { label: "About", href: "#about" },
-    { label: "Skills", href: "#skills" },
-    { label: "Projects", href: "#projects" },
-    { label: "Experience", href: "#experience" },
-    { label: "Education", href: "#education" },
-    { label: "Contact", href: "#contact" },
+    { label: "Home", href: "#home", icon: Home },
+    { label: "About", href: "#about", icon: User },
+    { label: "Skills", href: "#skills", icon: Code2 },
+    { label: "Projects", href: "#projects", icon: FolderKanban },
+    { label: "Experience", href: "#experience", icon: Briefcase },
+    { label: "Education", href: "#education", icon: GraduationCap },
+    { label: "Contact", href: "#contact", icon: Mail },
   ];
 
   async function handleCopyEmail() {
@@ -208,10 +211,11 @@ export function PortfolioView({
                 <a
                   href={activeResume.downloadUrl}
                   download={activeResume.fileName}
-                  className="hidden items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-blue-500 sm:inline-flex"
+                  aria-label="Download Resume"
+                  title="Download Resume"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-500"
                 >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>Resume</span>
+                  <FileDown className="h-4 w-4" />
                 </a>
               )}
               <button
@@ -226,40 +230,57 @@ export function PortfolioView({
                 type="button"
                 onClick={() => setMobileOpen(!mobileOpen)}
                 aria-label="Toggle navigation menu"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:hidden"
+                aria-expanded={mobileOpen}
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition hover:border-blue-500/40 lg:hidden"
               >
                 {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
               </button>
             </div>
           </div>
 
-          {/* Mobile Nav */}
-          {mobileOpen && (
-            <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 lg:hidden">
-              <div className="flex flex-col gap-3">
-                {navItems.map((item) => (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="rounded-lg px-2 py-1.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-white/5 hover:text-[var(--text-primary)]"
-                  >
-                    {item.label}
-                  </a>
-                ))}
-                {activeResume && (
-                  <a
-                    href={activeResume.downloadUrl}
-                    download={activeResume.fileName}
-                    className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white"
-                  >
-                    <Download className="h-4 w-4" />
-                    <span>Download Resume (v{activeResume.versionNumber})</span>
-                  </a>
-                )}
-              </div>
-            </div>
-          )}
+          {/* Modern Mobile Floating Glass Nav */}
+          <AnimatePresence>
+            {mobileOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.18 }}
+                className="border-t border-[var(--border-subtle)] px-3 pb-4 pt-3 lg:hidden"
+              >
+                <div className="surface-card rounded-2xl p-3 shadow-xl">
+                  <div className="grid grid-cols-2 gap-2">
+                    {navItems.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <a
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setMobileOpen(false)}
+                          className="flex items-center gap-2.5 rounded-xl border border-transparent bg-[var(--bg-elevated)] px-3 py-2.5 text-xs font-medium text-[var(--text-primary)] transition hover:border-blue-500/30 hover:text-blue-600 dark:hover:text-blue-400"
+                        >
+                          <Icon className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
+                          <span>{item.label}</span>
+                        </a>
+                      );
+                    })}
+                    {activeResume && (
+                      <a
+                        href={activeResume.downloadUrl}
+                        download={activeResume.fileName}
+                        aria-label="Download Resume"
+                        title="Download Resume"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center justify-center rounded-xl bg-blue-600 px-3 py-2.5 text-white shadow-sm transition hover:bg-blue-500"
+                      >
+                        <FileDown className="h-4 w-4" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </header>
 
         {/* Hero Section */}
@@ -319,10 +340,11 @@ export function PortfolioView({
                   <a
                     href={activeResume.downloadUrl}
                     download={activeResume.fileName}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-medium transition hover:border-blue-500/50"
+                    aria-label="Download Resume"
+                    title="Download Resume"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-blue-600 shadow-sm transition hover:border-blue-500/50 hover:bg-blue-600 hover:text-white dark:text-blue-400"
                   >
-                    <Download className="h-4 w-4 text-blue-500" />
-                    <span>Download Resume</span>
+                    <FileDown className="h-5 w-5" />
                   </a>
                 ) : (
                   <span className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] px-5 py-3 text-sm text-[var(--text-secondary)] opacity-60">
@@ -406,7 +428,7 @@ export function PortfolioView({
                       <div className="truncate">
                         <p className="truncate font-medium">{activeResume.fileName}</p>
                         <p className="text-[11px] text-[var(--text-secondary)]">
-                          Active Resume · v{activeResume.versionNumber} · {formatBytes(activeResume.fileSizeBytes)}
+                          Resume · {formatBytes(activeResume.fileSizeBytes)}
                         </p>
                       </div>
                     </div>
@@ -885,16 +907,18 @@ export function PortfolioView({
                 <a
                   href={activeResume.downloadUrl}
                   download={activeResume.fileName}
+                  aria-label="Download Resume"
+                  title="Download Resume"
                   className="surface-card flex items-center justify-between rounded-2xl p-5 transition hover:border-blue-500/40"
                 >
                   <div className="flex items-center gap-3">
-                    <FileText className="h-5 w-5 text-emerald-400" />
+                    <FileText className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                     <div>
-                      <p className="text-xs text-[var(--text-secondary)]">Latest Resume (v{activeResume.versionNumber})</p>
+                      <p className="text-xs text-[var(--text-secondary)]">Resume</p>
                       <p className="text-sm font-semibold">{activeResume.fileName}</p>
                     </div>
                   </div>
-                  <Download className="h-4 w-4 text-[var(--text-secondary)]" />
+                  <FileDown className="h-4 w-4 text-[var(--text-secondary)]" />
                 </a>
               )}
             </div>
@@ -995,8 +1019,14 @@ export function PortfolioView({
             </p>
             <div className="flex items-center gap-4">
               {activeResume && (
-                <a href={activeResume.downloadUrl} download={activeResume.fileName} className="hover:text-[var(--text-primary)]">
-                  Resume (v{activeResume.versionNumber})
+                <a
+                  href={activeResume.downloadUrl}
+                  download={activeResume.fileName}
+                  aria-label="Download Resume"
+                  title="Download Resume"
+                  className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
+                >
+                  <FileDown className="h-3.5 w-3.5" />
                 </a>
               )}
               <Link href="/admin" className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]">
