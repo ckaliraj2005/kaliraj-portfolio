@@ -8,8 +8,12 @@ export async function middleware(request: NextRequest) {
     pathname === "/admin" ||
     pathname.startsWith("/admin/preview");
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL)?.trim();
+  const anon = (
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  )?.trim();
+  const service = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+
   let isHttpUrl = false;
   if (url) {
     try {
@@ -19,7 +23,9 @@ export async function middleware(request: NextRequest) {
       isHttpUrl = false;
     }
   }
-  const useSupabase = Boolean(isHttpUrl && anon && !url!.includes("your-project-ref") && process.env.CMS_MODE !== "local");
+  const useSupabase = Boolean(
+    isHttpUrl && anon && service && !url!.includes("your-project-ref") && process.env.CMS_MODE !== "local"
+  );
 
   if (!useSupabase) {
     if (isProtectedAdminPage) {

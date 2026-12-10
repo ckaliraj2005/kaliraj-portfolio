@@ -12,15 +12,22 @@ export function isValidHttpUrl(value: string | undefined): value is string {
   }
 }
 
+export function getSupabaseEnv() {
+  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL)?.trim();
+  const anonKey = (
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  )?.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  return { url, anonKey, serviceKey };
+}
+
 export function isSupabaseConfigured(): boolean {
   if (process.env.CMS_MODE === "local") {
     return false;
   }
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-  const service = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!isValidHttpUrl(url) || !anon || !service) return false;
-  if (url.includes("your-project-ref") || anon.includes("your-supabase") || service.includes("your-supabase")) {
+  const { url, anonKey, serviceKey } = getSupabaseEnv();
+  if (!isValidHttpUrl(url) || !anonKey || !serviceKey) return false;
+  if (url.includes("your-project-ref") || anonKey.includes("your-supabase") || serviceKey.includes("your-supabase")) {
     return false;
   }
   return true;
@@ -28,10 +35,9 @@ export function isSupabaseConfigured(): boolean {
 
 export async function createSupabaseServerAuthClient() {
   const cookieStore = await cookies();
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  const { url, anonKey } = getSupabaseEnv();
 
-  return createServerClient(url, anonKey, {
+  return createServerClient(url!, anonKey!, {
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -50,9 +56,8 @@ export async function createSupabaseServerAuthClient() {
 }
 
 export function createSupabaseServiceClient(): SupabaseClient {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-  return createClient(url, serviceKey, {
+  const { url, serviceKey } = getSupabaseEnv();
+  return createClient(url!, serviceKey!, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,

@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { getCmsStore } from "@/lib/cms";
-import { isSupabaseConfigured, isValidHttpUrl } from "@/lib/supabase/server";
+import { getSupabaseEnv, isSupabaseConfigured, isValidHttpUrl } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const store = getCmsStore();
+  const { url, anonKey, serviceKey } = getSupabaseEnv();
   let dbReady = true;
   let dbError: string | null = null;
 
@@ -16,16 +17,20 @@ export async function GET() {
     dbError = err instanceof Error ? err.message : "Database check failed";
   }
 
-  return NextResponse.json({
-    status: "ok",
-    mode: store.modeName(),
-    supabaseConfigured: isSupabaseConfigured(),
-    envCheck: {
-      hasValidSupabaseUrl: isValidHttpUrl(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim()),
-      hasAnonKey: Boolean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()),
-      hasServiceRoleKey: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()),
+  return NextResponse.json(
+    {
+      status: "ok",
+      mode: store.modeName(),
+      supabaseConfigured: isSupabaseConfigured(),
+      isVercelLocal: Boolean(process.env.VERCEL && store.modeName() === "local"),
+      envCheck: {
+        hasValidSupabaseUrl: isValidHttpUrl(url),
+        hasAnonKey: Boolean(anonKey),
+        hasServiceRoleKey: Boolean(serviceKey),
+      },
+      dbReady,
+      dbError,
     },
-    dbReady,
-    dbError,
-  });
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }

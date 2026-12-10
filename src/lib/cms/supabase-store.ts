@@ -288,10 +288,13 @@ export class SupabaseCmsStore implements CmsStore {
 
     // Sign in so session cookies are issued
     const authClient = await createSupabaseServerAuthClient();
-    await authClient.auth.signInWithPassword({
+    const { error: signInErr } = await authClient.auth.signInWithPassword({
       email: input.email.trim().toLowerCase(),
       password: input.password,
     });
+    if (signInErr) {
+      console.error("setupFirstAdmin auto sign-in warning:", signInErr.message);
+    }
 
     return {
       id: String(profileRow.id),
@@ -330,12 +333,15 @@ export class SupabaseCmsStore implements CmsStore {
     const clean = identifier.trim().toLowerCase();
     let targetEmail = clean;
     if (!clean.includes("@")) {
-      const { data: byUsername } = await this.svc()
+      const { data: byUsername, error: userLookupErr } = await this.svc()
         .from("admin_profiles")
         .select("email")
         .ilike("username", clean)
         .eq("is_active", true)
         .maybeSingle();
+      if (userLookupErr) {
+        throw new Error("Username lookup unavailable yet — please sign in with your full admin email address.");
+      }
       if (!byUsername?.email) {
         throw new Error("Invalid username/email or password.");
       }

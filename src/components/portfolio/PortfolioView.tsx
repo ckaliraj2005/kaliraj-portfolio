@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import Link from "next/link";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -28,7 +27,6 @@ import {
   Moon,
   Phone,
   Send,
-  ShieldCheck,
   Sun,
   Terminal,
   User,
@@ -1025,10 +1023,6 @@ export function PortfolioView({
                   <FileDown className="h-3.5 w-3.5" />
                 </a>
               )}
-              <Link href="/admin" className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span>Admin CMS</span>
-              </Link>
             </div>
           </div>
         </footer>

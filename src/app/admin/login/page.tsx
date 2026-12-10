@@ -2,34 +2,63 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, Lock, Mail, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Lock, Mail, ShieldCheck } from "lucide-react";
 import { useToast } from "@/components/providers/ToastProvider";
 
+interface StatusInfo {
+  hasAdmin: boolean;
+  authenticated: boolean;
+  isVercelLocal?: boolean;
+  error?: string;
+  envCheck?: {
+    hasValidSupabaseUrl: boolean;
+    hasAnonKey: boolean;
+    hasServiceRoleKey: boolean;
+  };
+}
+
 export default function AdminLoginPage() {
-  const router = useRouter();
   const { toast } = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const [needsSetup, setNeedsSetup] = useState(false);
+  const [statusIssue, setStatusIssue] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/auth/status")
-      .then((r) => r.json())
-      .then((data) => {
+    fetch("/api/auth/status", { cache: "no-store" })
+      .then(async (r) => {
+        const data = (await r.json()) as StatusInfo;
         if (data.authenticated) {
-          router.replace("/admin");
+          window.location.assign("/admin");
+          return;
+        }
+        if (data.isVercelLocal) {
+          const missing: string[] = [];
+          if (!data.envCheck?.hasValidSupabaseUrl) missing.push("Supabase URL");
+          if (!data.envCheck?.hasAnonKey) missing.push("Supabase Anon/Publishable Key");
+          if (!data.envCheck?.hasServiceRoleKey) missing.push("Supabase Service Role Key");
+          setStatusIssue(
+            `Vercel is running in temporary local mode (sessions reset across serverless requests). Missing/invalid in Vercel Environment Variables: ${
+              missing.length ? missing.join(", ") : "set CMS_MODE=supabase"
+            }. Add them in Vercel Settings and Redeploy.`
+          );
+          return;
+        }
+        if (!r.ok || data.error) {
+          setStatusIssue(data.error || "Unable to verify admin database status.");
           return;
         }
         if (!data.hasAdmin) {
           setNeedsSetup(true);
         }
       })
-      .catch(() => {})
+      .catch(() => {
+        setStatusIssue("Unable to reach /api/auth/status.");
+      })
       .finally(() => setChecking(false));
-  }, [router]);
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -46,8 +75,7 @@ export default function AdminLoginPage() {
         return;
       }
       toast("Signed in to Admin Dashboard.", "success");
-      router.push("/admin");
-      router.refresh();
+      window.location.assign("/admin");
     } catch {
       toast("Unable to reach authentication server.", "error");
     } finally {
@@ -83,9 +111,17 @@ export default function AdminLoginPage() {
             <div className="h-11 animate-pulse rounded-xl bg-[var(--bg-elevated)]" />
             <div className="h-11 animate-pulse rounded-xl bg-[var(--bg-elevated)]" />
           </div>
+        ) : statusIssue ? (
+          <div className="mt-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-sm">
+            <div className="flex items-center gap-2 font-medium text-amber-500">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>CMS Configuration Required</span>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{statusIssue}</p>
+          </div>
         ) : needsSetup ? (
           <div className="mt-6 rounded-2xl border border-blue-500/30 bg-blue-500/10 p-5 text-sm">
-            <p className="font-medium text-blue-300">Initial Admin Setup Required</p>
+            <p className="font-medium text-blue-400">Initial Admin Setup Required</p>
             <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
               No administrator account has been created yet. Complete the one-time setup to protect your CMS.
             </p>
