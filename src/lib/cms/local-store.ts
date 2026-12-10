@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { cookies } from "next/headers";
 import type {
@@ -54,7 +55,11 @@ interface LocalDbSchema {
   activityLogs: ActivityLogRecord[];
 }
 
-const ROOT_DIR = path.resolve(process.cwd(), process.env.CMS_LOCAL_DIR || ".local-cms");
+const ROOT_DIR = process.env.CMS_LOCAL_DIR
+  ? path.resolve(process.cwd(), process.env.CMS_LOCAL_DIR)
+  : process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+  ? path.join(os.tmpdir(), "kaliraj-cms")
+  : path.resolve(process.cwd(), ".local-cms");
 const DB_PATH = path.join(ROOT_DIR, "db.json");
 const RESUMES_DIR = path.join(ROOT_DIR, "storage", "resumes");
 const MEDIA_DIR = path.join(ROOT_DIR, "storage", "media");

@@ -2,6 +2,16 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
+export function isValidHttpUrl(value: string | undefined): value is string {
+  if (!value) return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export function isSupabaseConfigured(): boolean {
   if (process.env.CMS_MODE === "local") {
     return false;
@@ -9,7 +19,7 @@ export function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !anon || !service) return false;
+  if (!isValidHttpUrl(url) || !anon || !service) return false;
   if (url.includes("your-project-ref") || anon.includes("your-supabase") || service.includes("your-supabase")) {
     return false;
   }

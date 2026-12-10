@@ -19,6 +19,7 @@ import { sanitizeFilename, sha256Buffer, slugify } from "@/lib/security";
 import { validateMediaBuffer, validatePdfBuffer } from "@/lib/validation";
 import { createSupabaseServerAuthClient, createSupabaseServiceClient } from "@/lib/supabase/server";
 import { buildPortfolioPayload, attachMediaUrls, isPathReferencedInPayload } from "./payload-builder";
+import { createFallbackPortfolioPayload } from "./fallback";
 import { createInitialSeedState } from "./seed-data";
 import type { CmsStore } from "./types";
 
@@ -378,47 +379,57 @@ export class SupabaseCmsStore implements CmsStore {
   }
 
   async getPublishedPortfolio(): Promise<PublishedPortfolioPayload> {
-    const db = this.svc();
-    const { data: latestSnap } = await db
-      .from("published_snapshots")
-      .select("*")
-      .order("version_number", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    try {
+      const db = this.svc();
+      const { data: latestSnap } = await db
+        .from("published_snapshots")
+        .select("*")
+        .order("version_number", { ascending: false })
+        .limit(1)
+        .maybeSingle();
 
-    if (latestSnap?.snapshot_json) {
-      return latestSnap.snapshot_json as PublishedPortfolioPayload;
+      const snapPayload = latestSnap?.snapshot_json as PublishedPortfolioPayload | undefined;
+      if (snapPayload && snapPayload.profile && snapPayload.settings) {
+        return snapPayload;
+      }
+
+      // Fallback: assemble from published rows (e.g. immediately after running seed.sql)
+      const [profRes, projRes, skillRes, eduRes, expRes, certRes, socialRes, settings, resumeRes] = await Promise.all([
+        db.from("portfolio_profile").select("*").eq("status", "published").limit(1).maybeSingle(),
+        db.from("projects").select("*").eq("status", "published").order("display_order", { ascending: true }),
+        db.from("skills").select("*").eq("status", "published").order("display_order", { ascending: true }),
+        db.from("education").select("*").eq("status", "published").order("display_order", { ascending: true }),
+        db.from("experience").select("*").eq("status", "published").order("display_order", { ascending: true }),
+        db.from("certifications").select("*").eq("status", "published").order("display_order", { ascending: true }),
+        db.from("social_links").select("*").eq("status", "published").eq("is_visible", true).order("display_order", { ascending: true }),
+        this.getWebsiteSettings(),
+        db.from("resumes").select("*").eq("is_active", true).eq("status", "published").maybeSingle(),
+      ]);
+
+      if (profRes.error || (!profRes.data && !(projRes.data && projRes.data.length))) {
+        return createFallbackPortfolioPayload();
+      }
+
+      const fallbackSeed = createInitialSeedState(new Date().toISOString());
+      const profile = profRes.data ? mapProfile(profRes.data, false) : fallbackSeed.profile;
+      return buildPortfolioPayload({
+        publishVersion: settings.currentPublishVersion,
+        publishedAt: settings.lastPublishedAt,
+        profile,
+        activeResume: resumeRes.data ? mapResume(resumeRes.data) : null,
+        projects: (projRes.data ?? []).map((r) => mapProject(r, false)),
+        skills: (skillRes.data ?? []).map(mapSkill),
+        education: (eduRes.data ?? []).map(mapEducation),
+        experience: (expRes.data ?? []).map(mapExperience),
+        certifications: (certRes.data ?? []).map((r) => mapCertification(r, false)),
+        socialLinks: (socialRes.data ?? []).map(mapSocialLink),
+        settings,
+        adminMode: false,
+      });
+    } catch (err) {
+      console.error("Supabase getPublishedPortfolio fallback triggered:", err);
+      return createFallbackPortfolioPayload();
     }
-
-    // Fallback: assemble from published rows (e.g. immediately after running seed.sql)
-    const [profRes, projRes, skillRes, eduRes, expRes, certRes, socialRes, settings, resumeRes] = await Promise.all([
-      db.from("portfolio_profile").select("*").eq("status", "published").limit(1).maybeSingle(),
-      db.from("projects").select("*").eq("status", "published").order("display_order", { ascending: true }),
-      db.from("skills").select("*").eq("status", "published").order("display_order", { ascending: true }),
-      db.from("education").select("*").eq("status", "published").order("display_order", { ascending: true }),
-      db.from("experience").select("*").eq("status", "published").order("display_order", { ascending: true }),
-      db.from("certifications").select("*").eq("status", "published").order("display_order", { ascending: true }),
-      db.from("social_links").select("*").eq("status", "published").eq("is_visible", true).order("display_order", { ascending: true }),
-      this.getWebsiteSettings(),
-      db.from("resumes").select("*").eq("is_active", true).eq("status", "published").maybeSingle(),
-    ]);
-
-    const fallbackSeed = createInitialSeedState(new Date().toISOString());
-    const profile = profRes.data ? mapProfile(profRes.data, false) : fallbackSeed.profile;
-    return buildPortfolioPayload({
-      publishVersion: settings.currentPublishVersion,
-      publishedAt: settings.lastPublishedAt,
-      profile,
-      activeResume: resumeRes.data ? mapResume(resumeRes.data) : null,
-      projects: (projRes.data ?? []).map((r) => mapProject(r, false)),
-      skills: (skillRes.data ?? []).map(mapSkill),
-      education: (eduRes.data ?? []).map(mapEducation),
-      experience: (expRes.data ?? []).map(mapExperience),
-      certifications: (certRes.data ?? []).map((r) => mapCertification(r, false)),
-      socialLinks: (socialRes.data ?? []).map(mapSocialLink),
-      settings,
-      adminMode: false,
-    });
   }
 
   async getActivePublishedResumeFile(): Promise<{ record: ResumeRecord; buffer: Buffer } | null> {

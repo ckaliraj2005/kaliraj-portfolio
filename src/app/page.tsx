@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getCmsStore } from "@/lib/cms";
+import { createFallbackPortfolioPayload } from "@/lib/cms/fallback";
 import { PortfolioView } from "@/components/portfolio/PortfolioView";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
         type: "website",
       },
     };
-  } catch {
+  } catch (err) {
+    console.error("generateMetadata failed:", err);
     return {
       title: "Kaliraj C. — Full-Stack Developer & Java Developer",
       description: "Personal developer portfolio of Kaliraj C.",
@@ -25,6 +27,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const data = await getCmsStore().getPublishedPortfolio();
-  return <PortfolioView data={data} />;
+  try {
+    const data = await getCmsStore().getPublishedPortfolio();
+    return <PortfolioView data={data} />;
+  } catch (err) {
+    console.error("HomePage failed to load published portfolio:", err);
+    return <PortfolioView data={createFallbackPortfolioPayload()} />;
+  }
 }
