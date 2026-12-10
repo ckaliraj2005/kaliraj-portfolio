@@ -246,12 +246,13 @@ export class SupabaseCmsStore implements CmsStore {
   }
 
   async hasAdminAccount(): Promise<boolean> {
-    const { count, error } = await this.svc()
+    const { data, count, error } = await this.svc()
       .from("admin_profiles")
-      .select("id", { count: "exact", head: true })
-      .eq("is_active", true);
-    if (error) throw new Error(error.message);
-    return (count ?? 0) > 0;
+      .select("id", { count: "exact" })
+      .eq("is_active", true)
+      .limit(1);
+    if (error) throw new Error(error.message || "Unable to query admin_profiles table.");
+    return (count ?? data?.length ?? 0) > 0;
   }
 
   async setupFirstAdmin(input: { fullName: string; email: string; password: string }): Promise<AdminUser> {
