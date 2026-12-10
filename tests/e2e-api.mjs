@@ -61,23 +61,25 @@ async function run() {
   }
 
   // 4. Draft vs Publish isolation on Profile
+  const originalLocation = pubBefore.profile.location;
+  const nextLocation = "Bengaluru, India (E2E Draft)";
   const updatedProfileRes = await fetch(`${BASE}/api/admin/profile`, {
     method: "PUT",
     headers: { "Content-Type": "application/json", Cookie: cookie },
     body: JSON.stringify({
       ...pubBefore.profile,
-      location: "Coimbatore, Tamil Nadu, India",
+      location: nextLocation,
     }),
   });
   assert.equal(updatedProfileRes.status, 200);
 
   // Public still shows old location until Publish
   const pubDuringDraft = await (await fetch(`${BASE}/api/portfolio`)).json();
-  assert.equal(pubDuringDraft.profile.location, "Tamil Nadu, India");
+  assert.equal(pubDuringDraft.profile.location, originalLocation);
 
   // Draft preview shows new location
   const draftPreview = await (await fetch(`${BASE}/api/admin/preview`, { headers: { Cookie: cookie } })).json();
-  assert.equal(draftPreview.profile.location, "Coimbatore, Tamil Nadu, India");
+  assert.equal(draftPreview.profile.location, nextLocation);
 
   // Publish changes
   const pubRes = await fetch(`${BASE}/api/admin/publish`, {
@@ -88,7 +90,7 @@ async function run() {
   assert.equal(pubRes.status, 200);
 
   const pubAfter = await (await fetch(`${BASE}/api/portfolio`)).json();
-  assert.equal(pubAfter.profile.location, "Coimbatore, Tamil Nadu, India");
+  assert.equal(pubAfter.profile.location, nextLocation);
 
   // 5. Resume Upload Validation, Preview, Publish & Replace
   const badForm = new FormData();

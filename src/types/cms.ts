@@ -74,6 +74,7 @@ export interface ProjectRecord {
   imageUrl: string | null;
   githubUrl: string | null;
   liveDemoUrl: string | null;
+  projectDate: string;
   projectStatus: ProjectStatus;
   featured: boolean;
   displayOrder: number;

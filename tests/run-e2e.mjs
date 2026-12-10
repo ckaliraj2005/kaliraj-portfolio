@@ -4,7 +4,7 @@ import path from "node:path";
 
 const PORT = 3099;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
-const localCmsDir = path.join(process.cwd(), ".local-cms");
+const localCmsDir = path.join(process.cwd(), ".local-cms-e2e");
 
 // Clean any stale local-cms test db before E2E run
 if (fs.existsSync(localCmsDir)) {
@@ -13,7 +13,7 @@ if (fs.existsSync(localCmsDir)) {
 
 const nextBin = path.join(process.cwd(), "node_modules", "next", "dist", "bin", "next");
 const server = spawn(process.execPath, [nextBin, "start", "-p", String(PORT), "-H", "127.0.0.1"], {
-  env: { ...process.env, CMS_MODE: "local" },
+  env: { ...process.env, CMS_MODE: "local", CMS_LOCAL_DIR: ".local-cms-e2e" },
   stdio: ["ignore", "pipe", "pipe"],
 });
 

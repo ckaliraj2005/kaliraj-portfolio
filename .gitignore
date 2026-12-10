@@ -10,6 +10,7 @@
 
 # Local CMS dev storage (never commit local dev DB or uploaded files)
 /.local-cms/
+/.local-cms-e2e/
 
 # Environment variables (never commit secrets)
 .env

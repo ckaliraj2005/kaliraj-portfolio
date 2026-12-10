@@ -53,7 +53,7 @@ interface LocalDbSchema {
   activityLogs: ActivityLogRecord[];
 }
 
-const ROOT_DIR = path.join(process.cwd(), ".local-cms");
+const ROOT_DIR = path.resolve(process.cwd(), process.env.CMS_LOCAL_DIR || ".local-cms");
 const DB_PATH = path.join(ROOT_DIR, "db.json");
 const RESUMES_DIR = path.join(ROOT_DIR, "storage", "resumes");
 const MEDIA_DIR = path.join(ROOT_DIR, "storage", "media");

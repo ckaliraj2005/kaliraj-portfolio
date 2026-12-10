@@ -1,5 +1,5 @@
 -- ============================================================================
--- Initial Seed Data for Kaliraj C. Portfolio CMS
+-- Initial Seed Data for C. Kaliraj Portfolio CMS
 -- Run AFTER supabase/schema.sql in Supabase SQL Editor
 -- ============================================================================
 
@@ -7,83 +7,122 @@
 insert into public.portfolio_profile (
   full_name, role_title, hero_heading, hero_description,
   about_intro, about_description, career_objectives, technical_interests,
-  development_journey, education_summary, location, email,
+  development_journey, education_summary, location, email, phone,
   availability_status, is_available, status
 )
 select
   'Kaliraj C.',
-  'Full-Stack Developer | Java Developer | Software Developer',
+  'Java / Full-Stack Developer',
   'Building Digital Experiences That Matter.',
-  'I''m Kaliraj, a Full-Stack Developer focused on building modern, scalable, and user-friendly web applications.',
-  'MCA graduate and passionate software developer specializing in full-stack web engineering, Java backend systems, and relational database design.',
-  'I enjoy building clean, reliable software from database schema to interactive UI. My focus spans Java, React, Next.js, Node.js, and SQL databases to solve practical real-world problems.',
-  'Seeking a Full-Stack Developer, Java Developer, or Software Developer role where I can contribute to production web applications, scalable backend APIs, and thoughtful user experiences.',
-  'Full-Stack Web Architecture, Java & Spring/Backend Engineering, Relational Database Optimization, Software Testing, and Modern React/Next.js Interfaces.',
-  'From building foundational programs in C and C++ during BCA to architecting full-stack web applications and real-world management systems during MCA at Karpagam Academy of Higher Education, I continually refine my engineering craft through hands-on projects and internships.',
-  'MCA – Karpagam Academy of Higher Education, Coimbatore',
-  'Tamil Nadu, India',
+  'I''m Kaliraj, an MCA student (2027) and Full-Stack Developer skilled in Java, JavaScript, React.js, Node.js, and SQL, focused on scalable billing, booking, and web applications.',
+  'MCA student (2027) and fresher skilled in Java, JavaScript, React.js, Node.js, and SQL.',
+  'Built multiple full-stack web and mobile applications, with hands-on experience in billing, booking, assessment, and e-commerce systems. Seeking an entry-level Java / Full-Stack Developer role.',
+  'Seeking an entry-level Java Developer or Full-Stack Developer role where I can build reliable backend services, clean SQL schemas, and responsive web interfaces.',
+  'Java & Backend Engineering, Full-Stack React/Next.js & Node.js Systems, Relational Database Indexing, Multi-Tenant Billing, and Software Testing.',
+  'Beginning with C, C++, and Java foundations during my BCA at Sri Kaliswari College (Sivakasi) and interning in web hosting & deployment at GK Creation, I expanded into building end-to-end full-stack applications during my MCA at Karpagam Academy of Higher Education, Coimbatore.',
+  'MCA (2027) · Karpagam Academy of Higher Education, Coimbatore',
+  'Coimbatore, Tamil Nadu',
   'kaliraj412005@gmail.com',
-  'Available for Full-Time Roles & Internships',
+  '+91 74189 53920',
+  'Fresher · Open to Java & Full-Stack Developer Roles',
   true,
   'published'
 where not exists (select 1 from public.portfolio_profile);
 
--- 2. Projects (4 featured showcases requested)
-insert into public.projects (title, slug, summary, description, technologies, github_url, live_demo_url, project_status, featured, display_order, status)
+-- 2. Projects (6 verified projects with dates, screenshots, and real GitHub links)
+insert into public.projects (title, slug, summary, description, technologies, image_path, github_url, live_demo_url, project_date, project_status, featured, display_order, status)
 select * from (values
   (
-    'Assessment Tool System',
-    'assessment-tool-system',
-    'Automated online assessment and test-evaluation platform with timed quizzes, role-based access, and instant scoring.',
-    'Designed and developed a comprehensive web-based Assessment Tool System supporting question banks, timed candidate assessments, automated grading, and detailed performance analytics for educators and recruiters.',
-    array['Java', 'Next.js', 'React.js', 'PostgreSQL', 'Tailwind CSS'],
+    'Enterprise Billing & Invoicing System',
+    'enterprise-billing-invoicing-system',
+    'Multi-tenant billing platform with GST/VAT calculation, Stripe subscriptions, and auto-emailed PDF invoices.',
+    'Multi-tenant billing with GST/VAT, Stripe subscriptions and auto-emailed PDF invoices. Cut bill rendering time by 40% via query indexing and implemented role-based access control.',
+    array['React.js', 'Node.js', 'PostgreSQL', 'Stripe'],
+    '/images/projects/enterprise-billing.jpg',
     null,
     null,
+    'Aug–Sep 2026',
     'Completed',
     true,
     1,
     'published'
   ),
   (
-    'Doctor Appointment System',
-    'doctor-appointment-system',
-    'Healthcare scheduling platform connecting patients and doctors with slot management and consultation tracking.',
-    'Built a responsive Doctor Appointment System featuring doctor availability scheduling, patient booking workflows, appointment status tracking, and clinic administration controls backed by relational SQL storage.',
-    array['React.js', 'Node.js', 'Express.js', 'MySQL', 'CSS'],
+    'Expense Tracker & Smart Budgeting App',
+    'expense-tracker-smart-budgeting-app',
+    'Cross-platform personal finance & budgeting app with dashboards, OCR receipt scanning, and offline-first sync.',
+    'Cross-platform application featuring Chart.js dashboards, OCR receipt scanning, multi-account tracking, and offline-first sync secured with JWT authentication and biometric login.',
+    array['React Native', 'Node.js', 'MongoDB', 'Flutter', 'SQLite'],
+    '/images/projects/expense-tracker.jpg',
+    'https://github.com/ckaliraj2005/Expense-Manager-App',
     null,
-    null,
+    'Sep–Oct 2026',
     'Completed',
     true,
     2,
     'published'
   ),
   (
-    'Smart Budgeting Application',
-    'smart-budgeting-application',
-    'Personal finance and expense-tracking application with category budgets, monthly summaries, and spending insights.',
-    'Created a Smart Budgeting Application enabling users to log daily transactions, configure category spending limits, monitor savings targets, and review clear monthly financial breakdowns.',
-    array['Next.js', 'TypeScript', 'PostgreSQL', 'Tailwind CSS'],
+    'Doctor Appointment System',
+    'doctor-appointment-system',
+    'Full-stack healthcare scheduling platform with double-booking prevention and role-based patient/doctor/admin portals.',
+    'Slot-based booking with double-booking prevention and auto-generated schedules. Built role-based portals for patients, doctors, and admins with automated email/SMS confirmations.',
+    array['React.js', 'Next.js', 'Java', 'Node.js', 'PostgreSQL'],
+    '/images/projects/doctor-appointment.jpg',
+    'https://github.com/ckaliraj2005/Doctor-Appointment',
     null,
-    null,
+    'Aug–Oct 2026',
     'Completed',
     true,
     3,
     'published'
   ),
   (
-    'Smart Inventory Management',
-    'smart-inventory-management',
-    'Real-time stock tracking, supplier management, and low-inventory alert platform for retail and warehouse teams.',
-    'Engineered a Smart Inventory Management solution supporting SKU catalog control, stock-in/stock-out audit logs, automated low-stock alerts, and printable inventory reporting.',
-    array['Java', 'PHP', 'MySQL', 'JavaScript', 'HTML', 'CSS'],
+    'Assessment Tool',
+    'assessment-tool',
+    'Online MCQ assessment & timed mock examination platform with instant scoring and student leaderboards.',
+    'Online MCQ assessments with instant results, topic-wise mock exams, detailed performance analytics, and dynamic leaderboards using a responsive React.js UI and REST API integration.',
+    array['React.js', 'TypeScript', 'JSON Server', 'Tailwind CSS'],
+    '/images/projects/assessment-tool.jpg',
+    'https://github.com/ckaliraj2005/Assessment-tool',
     null,
-    null,
+    'Jan–May 2026',
     'Completed',
     true,
     4,
     'published'
+  ),
+  (
+    'StockPilot — Smart Inventory & Order Management',
+    'stockpilot-smart-inventory',
+    'Multi-warehouse inventory platform with atomic stock reservations, idempotent orders, and live analytics.',
+    'Production-shaped inventory platform supporting multi-warehouse stock levels, atomic reservations, two-phase stock transfers, refund workflows, RBAC, and live Recharts analytics.',
+    array['React.js', 'TypeScript', 'Node.js', 'PostgreSQL'],
+    '/images/projects/stockpilot.jpg',
+    'https://github.com/ckaliraj2005/stockpilot',
+    null,
+    '2026',
+    'Completed',
+    true,
+    5,
+    'published'
+  ),
+  (
+    'Cracker Shop Billing Software',
+    'cracker-shop-billing-software',
+    'Full-stack desktop wholesale billing, stock management, and profit/loss reporting app with UPI support.',
+    'Invoice generation, stock management, and purchase management for a wholesale shop. Includes sales tracking, profit/loss financial reports, and UPI payment support.',
+    array['JavaScript', 'Electron', 'HTML', 'CSS', 'SQLite'],
+    '/images/projects/cracker-billing.jpg',
+    'https://github.com/ckaliraj2005/Billing-software-mac-os',
+    null,
+    'Jan–Jul 2024',
+    'Completed',
+    false,
+    6,
+    'published'
   )
-) as v(title, slug, summary, description, technologies, github_url, live_demo_url, project_status, featured, display_order, status)
+) as v(title, slug, summary, description, technologies, image_path, github_url, live_demo_url, project_date, project_status, featured, display_order, status)
 where not exists (select 1 from public.projects);
 
 -- 3. Skills across all 6 requested categories
@@ -91,114 +130,123 @@ insert into public.skills (name, category, display_order, status)
 select * from (values
   ('Java', 'Programming Languages', 1, 'published'),
   ('JavaScript', 'Programming Languages', 2, 'published'),
-  ('C', 'Programming Languages', 3, 'published'),
-  ('C++', 'Programming Languages', 4, 'published'),
-  ('HTML', 'Frontend Development', 5, 'published'),
-  ('CSS', 'Frontend Development', 6, 'published'),
-  ('React.js', 'Frontend Development', 7, 'published'),
-  ('Next.js', 'Frontend Development', 8, 'published'),
-  ('Node.js', 'Backend Development', 9, 'published'),
-  ('Express.js', 'Backend Development', 10, 'published'),
-  ('PHP', 'Backend Development', 11, 'published'),
-  ('MySQL', 'Databases', 12, 'published'),
-  ('PostgreSQL', 'Databases', 13, 'published'),
-  ('MongoDB', 'Databases', 14, 'published'),
-  ('SQLite', 'Databases', 15, 'published'),
-  ('Git', 'Development Tools', 16, 'published'),
-  ('GitHub', 'Development Tools', 17, 'published'),
-  ('VS Code', 'Development Tools', 18, 'published'),
-  ('Eclipse', 'Development Tools', 19, 'published'),
-  ('Unit & Integration Testing', 'Software Testing', 20, 'published'),
-  ('Manual & API Testing', 'Software Testing', 21, 'published')
+  ('TypeScript', 'Programming Languages', 3, 'published'),
+  ('SQL', 'Programming Languages', 4, 'published'),
+  ('PHP', 'Programming Languages', 5, 'published'),
+  ('C', 'Programming Languages', 6, 'published'),
+  ('C++', 'Programming Languages', 7, 'published'),
+  ('React.js', 'Frontend Development', 8, 'published'),
+  ('Next.js', 'Frontend Development', 9, 'published'),
+  ('React Native', 'Frontend Development', 10, 'published'),
+  ('HTML', 'Frontend Development', 11, 'published'),
+  ('CSS', 'Frontend Development', 12, 'published'),
+  ('Tailwind CSS', 'Frontend Development', 13, 'published'),
+  ('Node.js', 'Backend Development', 14, 'published'),
+  ('Express.js', 'Backend Development', 15, 'published'),
+  ('PHP', 'Backend Development', 16, 'published'),
+  ('MySQL', 'Databases', 17, 'published'),
+  ('PostgreSQL', 'Databases', 18, 'published'),
+  ('MongoDB', 'Databases', 19, 'published'),
+  ('SQLite', 'Databases', 20, 'published'),
+  ('Git', 'Development Tools', 21, 'published'),
+  ('GitHub', 'Development Tools', 22, 'published'),
+  ('VS Code', 'Development Tools', 23, 'published'),
+  ('Eclipse', 'Development Tools', 24, 'published'),
+  ('Unit & Integration Testing', 'Software Testing', 25, 'published'),
+  ('API & Functional Testing', 'Software Testing', 26, 'published')
 ) as v(name, category, display_order, status)
 where not exists (select 1 from public.skills);
 
--- 4. Education (MCA & BCA)
-insert into public.education (institution, degree, field_of_study, location, start_date, end_date, is_current, description, display_order, status)
+-- 4. Education (MCA, BCA, Class XII, Class X)
+insert into public.education (institution, degree, field_of_study, location, start_date, end_date, is_current, grade_or_score, description, display_order, status)
 select * from (values
   (
     'Karpagam Academy of Higher Education',
     'Master of Computer Applications (MCA)',
     'Computer Applications',
-    'Coimbatore, Tamil Nadu, India',
-    '2024',
-    '2026',
-    false,
-    'Focused on enterprise Java development, full-stack web technologies, database management systems, and software engineering.',
+    'Coimbatore, Tamil Nadu',
+    '2025',
+    '2027',
+    true,
+    'CGPA: 8.12',
+    'Pursuing MCA with focus on Java enterprise engineering, full-stack web applications, and relational database architecture.',
     1,
     'published'
   ),
   (
-    'Undergraduate College',
-    'Bachelor of Computer Applications (BCA)',
+    'Sri Kaliswari College, Sivakasi',
+    'Bachelor of Computer Applications (B.C.A.)',
     'Computer Applications',
-    'Tamil Nadu, India',
-    '2021',
-    '2024',
+    'Sivakasi, Tamil Nadu',
+    '2022',
+    '2025',
     false,
-    'Built strong foundations in C, C++, Java, web development, data structures, and relational databases.',
+    'CGPA: 7.21',
+    'Built strong fundamentals in C, C++, Java, web technologies, data structures, and relational SQL databases.',
     2,
     'published'
+  ),
+  (
+    'T.N.P.M.M.N Higher Secondary School',
+    'Class XII (Higher Secondary)',
+    'Higher Secondary',
+    'Tamil Nadu',
+    '2021',
+    '2022',
+    false,
+    'Percentage: 47%',
+    'Completed Higher Secondary School Certificate.',
+    3,
+    'published'
+  ),
+  (
+    'Nadar Higher Secondary School',
+    'Class X (SSLC)',
+    'Secondary Education',
+    'Tamil Nadu',
+    '2019',
+    '2020',
+    false,
+    'Percentage: 50%',
+    'Completed Secondary School Leaving Certificate.',
+    4,
+    'published'
   )
-) as v(institution, degree, field_of_study, location, start_date, end_date, is_current, description, display_order, status)
+) as v(institution, degree, field_of_study, location, start_date, end_date, is_current, grade_or_score, description, display_order, status)
 where not exists (select 1 from public.education);
 
--- 5. Experience (Internship & Technical Training)
+-- 5. Experience (GK Creation Internship)
 insert into public.experience (type, organization, position, location, start_date, end_date, is_current, description, display_order, status)
 select * from (values
   (
     'internship',
-    'Software Development Internship',
-    'Full-Stack Developer Intern',
+    'GK Creation',
+    'Hosting Services Intern',
     'Tamil Nadu, India',
-    '2025-01',
-    '2025-05',
+    'Apr 2023',
+    'May 2023',
     false,
-    'Collaborated on full-stack web modules using React.js, Next.js, Node.js, and SQL databases; implemented REST APIs, form validation, and UI components.',
+    'Hands-on work in web hosting, domain management, and website deployment. Monitored servers and troubleshot issues to maintain performance, security, and uptime.',
     1,
-    'published'
-  ),
-  (
-    'training',
-    'Java & Web Engineering Program',
-    'Java Full-Stack Trainee',
-    'Coimbatore, India',
-    '2024-06',
-    '2024-11',
-    false,
-    'Completed intensive hands-on training in Core Java, OOP, JDBC, database design with MySQL/PostgreSQL, and modern frontend development.',
-    2,
     'published'
   )
 ) as v(type, organization, position, location, start_date, end_date, is_current, description, display_order, status)
 where not exists (select 1 from public.experience);
 
--- 6. Certifications
+-- 6. Certifications (Exact 4 from Resume)
 insert into public.certifications (title, issuer, issue_date, description, display_order, status)
 select * from (values
-  (
-    'Java Programming & Software Engineering',
-    'Technical Certification Program',
-    '2024',
-    'Verified proficiency in Core Java, object-oriented design, exception handling, collections, and database connectivity.',
-    1,
-    'published'
-  ),
-  (
-    'Full-Stack Web Development',
-    'Developer Training Institute',
-    '2025',
-    'Covered HTML, CSS, JavaScript, React.js, Node.js, Express.js, and relational/NoSQL databases.',
-    2,
-    'published'
-  )
+  ('Programming in C & C++', 'Technical Certification', '2023', 'Core procedural and object-oriented programming in C and C++.', 1, 'published'),
+  ('Programming in Java', 'Technical Certification', '2024', 'Object-oriented design, Java collections, exception handling, and JDBC connectivity.', 2, 'published'),
+  ('NGI Regional Hackathon', 'Hackathon Participation & Recognition', '2025', 'Collaborated in rapid full-stack prototyping at NGI Regional Hackathon.', 3, 'published'),
+  ('Pitchathon', 'Innovation & Product Pitching Event', '2025', 'Presented technical architecture and product solution pitch at Pitchathon.', 4, 'published')
 ) as v(title, issuer, issue_date, description, display_order, status)
 where not exists (select 1 from public.certifications);
 
 -- 7. Social Links
 insert into public.social_links (platform, label, url, icon_key, display_order, is_visible, status)
 select * from (values
-  ('GitHub', 'GitHub', 'https://github.com/kaliraj-c', 'github', 1, true, 'published'),
+  ('GitHub', 'GitHub', 'https://github.com/ckaliraj2005', 'github', 1, true, 'published'),
   ('LinkedIn', 'LinkedIn', 'https://www.linkedin.com/in/kaliraj-c-130bb628a/', 'linkedin', 2, true, 'published'),
   ('Email', 'Email', 'mailto:kaliraj412005@gmail.com', 'mail', 3, true, 'published')
 ) as v(platform, label, url, icon_key, display_order, is_visible, status)
@@ -211,9 +259,9 @@ insert into public.website_settings (
   current_publish_version, last_published_at
 )
 select
-  'Kaliraj C. — Full-Stack Developer & Java Developer',
-  'Personal developer portfolio of Kaliraj C. — Full-Stack Developer, Java Developer, and Software Developer based in Tamil Nadu, India.',
-  'kaliraj-c',
+  'Kaliraj C. — Java & Full-Stack Developer',
+  'Developer portfolio of C. Kaliraj — Java & Full-Stack Developer (MCA 2027, Karpagam Academy of Higher Education, Coimbatore).',
+  'ckaliraj2005',
   true,
   true,
   'light',

@@ -14,6 +14,9 @@ import type {
 
 export function mediaUrlFor(storagePath: string | null | undefined, adminMode: boolean): string | null {
   if (!storagePath) return null;
+  if (storagePath.startsWith("/images/")) {
+    return storagePath;
+  }
   const clean = storagePath.replace(/^\/+/, "");
   return adminMode ? `/api/admin/media/${clean}` : `/api/media/${clean}`;
 }

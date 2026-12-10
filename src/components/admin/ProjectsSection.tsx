@@ -26,6 +26,7 @@ interface ProjectFormState {
   technologiesText: string;
   githubUrl: string;
   liveDemoUrl: string;
+  projectDate: string;
   projectStatus: ProjectStatus;
   featured: boolean;
   displayOrder: number;
@@ -38,6 +39,7 @@ const EMPTY_FORM: ProjectFormState = {
   technologiesText: "",
   githubUrl: "",
   liveDemoUrl: "",
+  projectDate: "",
   projectStatus: "Completed",
   featured: true,
   displayOrder: 0,
@@ -96,6 +98,7 @@ export function ProjectsSection({ onMutated }: { onMutated: () => void }) {
       technologiesText: p.technologies.join(", "),
       githubUrl: p.githubUrl || "",
       liveDemoUrl: p.liveDemoUrl || "",
+      projectDate: p.projectDate || "",
       projectStatus: p.projectStatus,
       featured: p.featured,
       displayOrder: p.displayOrder,
@@ -117,6 +120,7 @@ export function ProjectsSection({ onMutated }: { onMutated: () => void }) {
           .filter(Boolean),
         githubUrl: form.githubUrl || null,
         liveDemoUrl: form.liveDemoUrl || null,
+        projectDate: form.projectDate,
         projectStatus: form.projectStatus,
         featured: form.featured,
         displayOrder: Number(form.displayOrder) || 0,
@@ -383,14 +387,24 @@ export function ProjectsSection({ onMutated }: { onMutated: () => void }) {
             </div>
 
             <div className="mt-4 space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="sm:col-span-1">
                   <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Project Title</label>
                   <input
                     type="text"
                     required
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
+                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm outline-none focus:border-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Date / Timeline</label>
+                  <input
+                    type="text"
+                    value={form.projectDate}
+                    onChange={(e) => setForm({ ...form, projectDate: e.target.value })}
+                    placeholder="Aug–Sep 2026"
                     className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm outline-none focus:border-blue-500"
                   />
                 </div>
@@ -446,17 +460,17 @@ export function ProjectsSection({ onMutated }: { onMutated: () => void }) {
                 <div>
                   <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">GitHub URL</label>
                   <input
-                    type="url"
+                    type="text"
                     value={form.githubUrl}
                     onChange={(e) => setForm({ ...form, githubUrl: e.target.value })}
-                    placeholder="https://github.com/..."
+                    placeholder="https://github.com/ckaliraj2005/repo"
                     className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm outline-none focus:border-blue-500"
                   />
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">Live Demo URL</label>
                   <input
-                    type="url"
+                    type="text"
                     value={form.liveDemoUrl}
                     onChange={(e) => setForm({ ...form, liveDemoUrl: e.target.value })}
                     placeholder="https://..."

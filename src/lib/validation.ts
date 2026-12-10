@@ -45,13 +45,36 @@ export const profileSchema = z.object({
   isAvailable: z.boolean().default(true),
 });
 
+function preprocessExternalUrl(val: unknown): unknown {
+  if (val === null || val === undefined) return null;
+  if (typeof val !== "string") return val;
+  let trimmed = val.trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("git@github.com:")) {
+    trimmed = "https://github.com/" + trimmed.slice("git@github.com:".length);
+  }
+  if (!/^https?:\/\//i.test(trimmed)) {
+    trimmed = "https://" + trimmed;
+  }
+  if (/^https:\/\/github\.com\/[^/]+\/[^/]+\.git$/i.test(trimmed)) {
+    trimmed = trimmed.slice(0, -4);
+  }
+  return trimmed;
+}
+
+const optionalExternalUrl = z.preprocess(
+  preprocessExternalUrl,
+  z.string().url("Must be a valid URL.").or(z.literal("")).nullable().optional()
+);
+
 export const projectSchema = z.object({
   title: z.string().trim().min(1, "Project title is required.").max(160),
   summary: z.string().trim().max(500).default(""),
   description: z.string().trim().max(8000).default(""),
   technologies: z.array(z.string().trim().min(1)).default([]),
-  githubUrl: z.string().trim().url("Must be a valid URL.").or(z.literal("")).nullable().optional(),
-  liveDemoUrl: z.string().trim().url("Must be a valid URL.").or(z.literal("")).nullable().optional(),
+  githubUrl: optionalExternalUrl,
+  liveDemoUrl: optionalExternalUrl,
+  projectDate: z.string().trim().max(60).default(""),
   projectStatus: z.enum(["Completed", "In Progress", "Production", "Archived"]).default("Completed"),
   featured: z.boolean().default(true),
   displayOrder: z.number().int().min(0).max(9999).default(0),

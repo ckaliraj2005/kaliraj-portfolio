@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Award,
   Briefcase,
+  Calendar,
   Check,
   Code2,
   Copy,
@@ -23,17 +24,21 @@ import {
   MapPin,
   Menu,
   Moon,
+  Phone,
   Send,
   ShieldCheck,
   Sparkles,
   Sun,
   Terminal,
   X,
+  ZoomIn,
 } from "lucide-react";
 import type { PublishedPortfolioPayload, SocialLinkRecord } from "@/types/cms";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import { GitHubShowcase } from "./GitHubShowcase";
+import { ProfilePhoto3DModal } from "./ProfilePhoto3DModal";
+import { TechLogo } from "@/components/ui/TechLogo";
 
 function renderSocialIcon(iconKey: string) {
   switch (iconKey.toLowerCase()) {
@@ -76,6 +81,7 @@ export function PortfolioView({
   const [projectFilter, setProjectFilter] = useState<"all" | "featured">("all");
   const [techFilter, setTechFilter] = useState<string>("All");
   const [certPreviewUrl, setCertPreviewUrl] = useState<{ title: string; url: string } | null>(null);
+  const [profileZoomOpen, setProfileZoomOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   // Contact form state
@@ -374,19 +380,40 @@ export function PortfolioView({
 
                 <div className="mt-5 flex items-center gap-4">
                   {profile.profileImageUrl ? (
-                    <img
-                      src={profile.profileImageUrl}
-                      alt={profile.fullName}
-                      className="h-16 w-16 rounded-2xl border border-[var(--border-subtle)] object-cover"
-                    />
+                    <button
+                      type="button"
+                      onClick={() => setProfileZoomOpen(true)}
+                      aria-label="Zoom profile photo in 3D"
+                      title="Click to inspect in 3D"
+                      className="group relative h-16 w-16 shrink-0 cursor-zoom-in overflow-hidden rounded-2xl border border-white/70 shadow-md transition-transform duration-300 hover:scale-105 hover:-rotate-2 dark:border-white/15"
+                    >
+                      <img
+                        src={profile.profileImageUrl}
+                        alt={profile.fullName}
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-110"
+                      />
+                      <span className="absolute inset-0 flex items-center justify-center bg-slate-950/40 opacity-0 transition group-hover:opacity-100">
+                        <ZoomIn className="h-4 w-4 text-white" />
+                      </span>
+                    </button>
                   ) : (
-                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600/20 to-indigo-600/20 border border-blue-500/30 font-mono text-lg font-bold text-blue-400">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600/20 to-indigo-600/20 border border-blue-500/30 font-mono text-lg font-bold text-blue-600 dark:text-blue-400">
                       KC
                     </div>
                   )}
                   <div>
                     <h2 className="text-lg font-semibold">{profile.fullName}</h2>
                     <p className="text-xs text-[var(--text-secondary)]">{profile.location}</p>
+                    {profile.profileImageUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setProfileZoomOpen(true)}
+                        className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:underline dark:text-blue-400"
+                      >
+                        <ZoomIn className="h-3 w-3" />
+                        <span>View 3D Photo</span>
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -500,9 +527,10 @@ export function PortfolioView({
                   {items.map((skill) => (
                     <span
                       key={skill.id}
-                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]"
+                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]"
                     >
-                      {skill.name}
+                      <TechLogo name={skill.name} className="h-3.5 w-3.5 shrink-0" />
+                      <span>{skill.name}</span>
                     </span>
                   ))}
                 </div>
@@ -609,7 +637,15 @@ export function PortfolioView({
 
                   <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
                     <div>
-                      <h3 className="text-xl font-semibold tracking-tight">{project.title}</h3>
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <h3 className="text-xl font-semibold tracking-tight">{project.title}</h3>
+                        {project.projectDate && (
+                          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--text-secondary)]">
+                            <Calendar className="h-3 w-3 text-blue-600 dark:text-blue-400" />
+                            <span>{project.projectDate}</span>
+                          </span>
+                        )}
+                      </div>
                       <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
                         {project.description || project.summary}
                       </p>
@@ -618,9 +654,10 @@ export function PortfolioView({
                         {project.technologies.map((tech) => (
                           <span
                             key={tech}
-                            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--text-primary)]"
                           >
-                            {tech}
+                            <TechLogo name={tech} className="h-3.5 w-3.5 shrink-0" />
+                            <span>{tech}</span>
                           </span>
                         ))}
                       </div>
@@ -818,6 +855,22 @@ export function PortfolioView({
                 </div>
               )}
 
+              {profile.phone && (
+                <a
+                  href={`tel:${profile.phone.replace(/\s+/g, "")}`}
+                  className="surface-card flex items-center justify-between rounded-2xl p-5 transition hover:border-blue-500/40"
+                >
+                  <div className="flex items-center gap-3">
+                    <Phone className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                    <div>
+                      <p className="text-xs text-[var(--text-secondary)]">Phone</p>
+                      <p className="text-sm font-semibold">{profile.phone}</p>
+                    </div>
+                  </div>
+                  <ExternalLink className="h-4 w-4 text-[var(--text-secondary)]" />
+                </a>
+              )}
+
               {linkedinLink && (
                 <a
                   href={normalizeHref(linkedinLink.url)}
@@ -979,6 +1032,18 @@ export function PortfolioView({
             </div>
           </div>
         </footer>
+
+        {/* 3D Profile Image Zoom Modal */}
+        {profile.profileImageUrl && (
+          <ProfilePhoto3DModal
+            open={profileZoomOpen}
+            imageUrl={profile.profileImageUrl}
+            fullName={profile.fullName}
+            roleTitle={profile.roleTitle}
+            location={profile.location}
+            onClose={() => setProfileZoomOpen(false)}
+          />
+        )}
 
         {/* Certificate Asset Modal */}
         {certPreviewUrl && (
