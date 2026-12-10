@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -17,6 +17,7 @@ import {
 import type { ProjectRecord, ProjectStatus } from "@/types/cms";
 import { useToast } from "@/components/providers/ToastProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { FormActionButtons } from "./FormActionButtons";
 
 interface ProjectFormState {
   id?: string;
@@ -45,7 +46,7 @@ const EMPTY_FORM: ProjectFormState = {
   displayOrder: 0,
 };
 
-export function ProjectsSection({ onMutated }: { onMutated: () => void }) {
+export function ProjectsSection({ onMutated, onPublishNow }: { onMutated: () => void; onPublishNow?: () => Promise<boolean> }) {
   const { toast } = useToast();
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,6 +55,8 @@ export function ProjectsSection({ onMutated }: { onMutated: () => void }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<ProjectFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const publishOnSubmitRef = useRef(false);
   const [deleteTarget, setDeleteTarget] = useState<ProjectRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -108,7 +111,10 @@ export function ProjectsSection({ onMutated }: { onMutated: () => void }) {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    const shouldPublish = publishOnSubmitRef.current;
+    publishOnSubmitRef.current = false;
     setSaving(true);
+    if (shouldPublish) setPublishing(true);
     try {
       const payload = {
         title: form.title,
@@ -139,9 +145,16 @@ export function ProjectsSection({ onMutated }: { onMutated: () => void }) {
       setModalOpen(false);
       await loadProjects();
       onMutated();
-      toast(form.id ? "Project updated in draft." : "Project added to draft.", "success");
+      if (shouldPublish && onPublishNow) {
+        await onPublishNow();
+      } else {
+        toast(form.id ? "Project updated in draft. Click Publish Changes to go live." : "Project added to draft. Click Publish Changes to go live.", "success");
+      }
+    } catch {
+      toast("Network error while saving project.", "error");
     } finally {
       setSaving(false);
+      setPublishing(false);
     }
   }
 
@@ -502,21 +515,16 @@ export function ProjectsSection({ onMutated }: { onMutated: () => void }) {
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-sm"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-60"
-              >
-                {saving ? "Saving..." : "Save Draft"}
-              </button>
+            <div className="mt-6">
+              <FormActionButtons
+                saving={saving}
+                publishing={publishing}
+                onCancel={() => setModalOpen(false)}
+                hasPublishAction={Boolean(onPublishNow)}
+                onSelectPublishMode={(publish) => {
+                  publishOnSubmitRef.current = publish;
+                }}
+              />
             </div>
           </form>
         </div>

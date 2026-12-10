@@ -1,13 +1,19 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Edit3, Plus, Search, Trash2, X } from "lucide-react";
 import type { SkillRecord } from "@/types/cms";
 import { SKILL_CATEGORIES } from "@/lib/validation";
 import { useToast } from "@/components/providers/ToastProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { FormActionButtons } from "./FormActionButtons";
 
-export function SkillsSection({ onMutated }: { onMutated: () => void }) {
+interface SectionProps {
+  onMutated: () => void;
+  onPublishNow?: () => Promise<boolean>;
+}
+
+export function SkillsSection({ onMutated, onPublishNow }: SectionProps) {
   const { toast } = useToast();
   const [skills, setSkills] = useState<SkillRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -19,6 +25,8 @@ export function SkillsSection({ onMutated }: { onMutated: () => void }) {
   const [category, setCategory] = useState<string>(SKILL_CATEGORIES[0]);
   const [displayOrder, setDisplayOrder] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const publishOnSubmitRef = useRef(false);
   const [deleteTarget, setDeleteTarget] = useState<SkillRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -69,7 +77,10 @@ export function SkillsSection({ onMutated }: { onMutated: () => void }) {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    const shouldPublish = publishOnSubmitRef.current;
+    publishOnSubmitRef.current = false;
     setSaving(true);
+    if (shouldPublish) setPublishing(true);
     try {
       const res = await fetch(editingId ? `/api/admin/skills/${editingId}` : "/api/admin/skills", {
         method: editingId ? "PUT" : "POST",
@@ -84,9 +95,16 @@ export function SkillsSection({ onMutated }: { onMutated: () => void }) {
       setModalOpen(false);
       await loadSkills();
       onMutated();
-      toast(editingId ? "Skill updated in draft." : "Skill added to draft.", "success");
+      if (shouldPublish && onPublishNow) {
+        await onPublishNow();
+      } else {
+        toast(editingId ? "Skill updated in draft. Click Publish Changes to go live." : "Skill added to draft. Click Publish Changes to go live.", "success");
+      }
+    } catch {
+      toast("Network error while saving skill.", "error");
     } finally {
       setSaving(false);
+      setPublishing(false);
     }
   }
 
@@ -242,21 +260,16 @@ export function SkillsSection({ onMutated }: { onMutated: () => void }) {
                 />
               </div>
             </div>
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-sm"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-500"
-              >
-                {saving ? "Saving..." : "Save Draft"}
-              </button>
+            <div className="mt-6">
+              <FormActionButtons
+                saving={saving}
+                publishing={publishing}
+                onCancel={() => setModalOpen(false)}
+                hasPublishAction={Boolean(onPublishNow)}
+                onSelectPublishMode={(publish) => {
+                  publishOnSubmitRef.current = publish;
+                }}
+              />
             </div>
           </form>
         </div>

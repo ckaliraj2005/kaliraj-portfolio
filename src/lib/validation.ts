@@ -108,7 +108,7 @@ export const experienceSchema = z.object({
   endDate: z.string().trim().max(40).nullable().optional(),
   isCurrent: z.boolean().default(false),
   description: z.string().trim().max(5000).default(""),
-  supportingUrl: z.string().trim().url("Must be a valid URL.").or(z.literal("")).nullable().optional(),
+  supportingUrl: optionalExternalUrl,
   displayOrder: z.number().int().min(0).max(9999).default(0),
 });
 
@@ -118,7 +118,7 @@ export const certificationSchema = z.object({
   issueDate: z.string().trim().max(40).default(""),
   expiryDate: z.string().trim().max(40).nullable().optional(),
   credentialId: z.string().trim().max(120).nullable().optional(),
-  credentialUrl: z.string().trim().url("Must be a valid URL.").or(z.literal("")).nullable().optional(),
+  credentialUrl: optionalExternalUrl,
   description: z.string().trim().max(3000).default(""),
   displayOrder: z.number().int().min(0).max(9999).default(0),
 });
@@ -126,13 +126,21 @@ export const certificationSchema = z.object({
 export const socialLinkSchema = z.object({
   platform: z.string().trim().min(1, "Platform is required.").max(80),
   label: z.string().trim().min(1, "Label is required.").max(80),
-  url: z
-    .string()
-    .trim()
-    .min(1, "URL is required.")
-    .refine((v) => v.startsWith("https://") || v.startsWith("http://") || v.startsWith("mailto:"), {
-      message: "URL must start with https://, http://, or mailto:",
-    }),
+  url: z.preprocess(
+    (val) => {
+      if (typeof val !== "string") return val;
+      const trimmed = val.trim();
+      if (!trimmed || /^mailto:/i.test(trimmed)) return trimmed;
+      return preprocessExternalUrl(trimmed);
+    },
+    z
+      .string()
+      .trim()
+      .min(1, "URL is required.")
+      .refine((v) => v.startsWith("https://") || v.startsWith("http://") || v.startsWith("mailto:"), {
+        message: "URL must start with https://, http://, or mailto:",
+      })
+  ),
   iconKey: z.string().trim().max(40).default("globe"),
   displayOrder: z.number().int().min(0).max(9999).default(0),
   isVisible: z.boolean().default(true),

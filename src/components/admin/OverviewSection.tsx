@@ -249,6 +249,7 @@ export function OverviewSection({
           </a>
         </div>
         <iframe
+          key={`${overview.settings.lastDraftUpdatedAt ?? ""}-${overview.settings.currentPublishVersion}-${overview.activeResume?.id ?? "none"}`}
           src="/admin/preview"
           title="Portfolio Draft Preview"
           className="h-[480px] w-full bg-black"

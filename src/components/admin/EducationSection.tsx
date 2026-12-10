@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Edit3, Plus, Search, Trash2, X } from "lucide-react";
 import type { EducationRecord } from "@/types/cms";
 import { useToast } from "@/components/providers/ToastProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { FormActionButtons } from "./FormActionButtons";
 
 interface EduForm {
   id?: string;
@@ -33,7 +34,7 @@ const EMPTY_EDU: EduForm = {
   displayOrder: 0,
 };
 
-export function EducationSection({ onMutated }: { onMutated: () => void }) {
+export function EducationSection({ onMutated, onPublishNow }: { onMutated: () => void; onPublishNow?: () => Promise<boolean> }) {
   const { toast } = useToast();
   const [items, setItems] = useState<EducationRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,6 +42,8 @@ export function EducationSection({ onMutated }: { onMutated: () => void }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<EduForm>(EMPTY_EDU);
   const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const publishOnSubmitRef = useRef(false);
   const [deleteTarget, setDeleteTarget] = useState<EducationRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -88,7 +91,10 @@ export function EducationSection({ onMutated }: { onMutated: () => void }) {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    const shouldPublish = publishOnSubmitRef.current;
+    publishOnSubmitRef.current = false;
     setSaving(true);
+    if (shouldPublish) setPublishing(true);
     try {
       const res = await fetch(form.id ? `/api/admin/education/${form.id}` : "/api/admin/education", {
         method: form.id ? "PUT" : "POST",
@@ -114,9 +120,16 @@ export function EducationSection({ onMutated }: { onMutated: () => void }) {
       setModalOpen(false);
       await load();
       onMutated();
-      toast(form.id ? "Education updated in draft." : "Education added to draft.", "success");
+      if (shouldPublish && onPublishNow) {
+        await onPublishNow();
+      } else {
+        toast(form.id ? "Education updated in draft. Click Publish Changes to go live." : "Education added to draft. Click Publish Changes to go live.", "success");
+      }
+    } catch {
+      toast("Network error while saving education record.", "error");
     } finally {
       setSaving(false);
+      setPublishing(false);
     }
   }
 
@@ -301,13 +314,16 @@ export function EducationSection({ onMutated }: { onMutated: () => void }) {
                 <span>Currently Enrolled</span>
               </label>
             </div>
-            <div className="mt-6 flex justify-end gap-2">
-              <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-sm">
-                Cancel
-              </button>
-              <button type="submit" disabled={saving} className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-medium text-white">
-                {saving ? "Saving..." : "Save Draft"}
-              </button>
+            <div className="mt-6">
+              <FormActionButtons
+                saving={saving}
+                publishing={publishing}
+                onCancel={() => setModalOpen(false)}
+                hasPublishAction={Boolean(onPublishNow)}
+                onSelectPublishMode={(publish) => {
+                  publishOnSubmitRef.current = publish;
+                }}
+              />
             </div>
           </form>
         </div>

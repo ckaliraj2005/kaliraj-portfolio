@@ -1,53 +1,107 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Save } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { WebsiteSettings } from "@/types/cms";
 import { useToast } from "@/components/providers/ToastProvider";
+import { FormActionButtons } from "./FormActionButtons";
 
-export function SettingsSection({ onMutated }: { onMutated: () => void }) {
+interface SettingsSectionProps {
+  onMutated: () => void;
+  onPublishNow?: () => Promise<boolean>;
+  registerBeforePublish?: (fn: (() => Promise<boolean>) | null) => void;
+}
+
+export function SettingsSection({ onMutated, onPublishNow, registerBeforePublish }: SettingsSectionProps) {
   const { toast } = useToast();
   const [settings, setSettings] = useState<WebsiteSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const savedSnapshotRef = useRef<string>("");
+  const latestStateRef = useRef<WebsiteSettings | null>(null);
+  const publishOnSubmitRef = useRef(false);
+  latestStateRef.current = settings;
 
   useEffect(() => {
     fetch("/api/admin/settings")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data) setSettings(data);
+        if (data) {
+          setSettings(data);
+          savedSnapshotRef.current = JSON.stringify(data);
+        }
       })
       .finally(() => setLoading(false));
   }, []);
 
+  const persistSettingsDraft = useCallback(
+    async (quiet = false): Promise<boolean> => {
+      const current = latestStateRef.current;
+      if (!current) return false;
+      setSaving(true);
+      try {
+        const res = await fetch("/api/admin/settings", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            siteTitle: current.siteTitle,
+            siteDescription: current.siteDescription,
+            githubUsername: current.githubUsername,
+            showGithubSection: current.showGithubSection,
+            showAvailabilityBadge: current.showAvailabilityBadge,
+            defaultTheme: current.defaultTheme,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          toast(data.error || "Failed to update settings.", "error");
+          return false;
+        }
+        setSettings(data);
+        savedSnapshotRef.current = JSON.stringify(data);
+        onMutated();
+        if (!quiet) {
+          toast("Website settings saved to draft. Click Publish Changes to go live.", "success");
+        }
+        return true;
+      } catch {
+        toast("Network error while saving settings.", "error");
+        return false;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [onMutated, toast]
+  );
+
+  useEffect(() => {
+    if (!registerBeforePublish) return;
+    registerBeforePublish(async () => {
+      const current = latestStateRef.current;
+      if (!current || JSON.stringify(current) === savedSnapshotRef.current) {
+        return true;
+      }
+      return persistSettingsDraft(true);
+    });
+    return () => registerBeforePublish(null);
+  }, [registerBeforePublish, persistSettingsDraft]);
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!settings) return;
-    setSaving(true);
-    try {
-      const res = await fetch("/api/admin/settings", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          siteTitle: settings.siteTitle,
-          siteDescription: settings.siteDescription,
-          githubUsername: settings.githubUsername,
-          showGithubSection: settings.showGithubSection,
-          showAvailabilityBadge: settings.showAvailabilityBadge,
-          defaultTheme: settings.defaultTheme,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        toast(data.error || "Failed to update settings.", "error");
-        return;
+    const shouldPublish = publishOnSubmitRef.current;
+    publishOnSubmitRef.current = false;
+    if (shouldPublish && onPublishNow) {
+      setPublishing(true);
+      try {
+        const ok = await persistSettingsDraft(true);
+        if (!ok) return;
+        await onPublishNow();
+      } finally {
+        setPublishing(false);
       }
-      setSettings(data);
-      onMutated();
-      toast("Website settings saved to draft.", "success");
-    } finally {
-      setSaving(false);
+      return;
     }
+    await persistSettingsDraft(false);
   }
 
   if (loading || !settings) {
@@ -132,16 +186,15 @@ export function SettingsSection({ onMutated }: { onMutated: () => void }) {
         <p>Last Published: {settings.lastPublishedAt ? new Date(settings.lastPublishedAt).toLocaleString() : "—"}</p>
       </div>
 
-      <div className="flex justify-end">
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-60"
-        >
-          <Save className="h-4 w-4" />
-          <span>{saving ? "Saving..." : "Save Settings as Draft"}</span>
-        </button>
-      </div>
+      <FormActionButtons
+        saving={saving}
+        publishing={publishing}
+        hasPublishAction={Boolean(onPublishNow)}
+        onSelectPublishMode={(publish) => {
+          publishOnSubmitRef.current = publish;
+        }}
+        draftLabel="Save Settings as Draft"
+      />
     </form>
   );
 }

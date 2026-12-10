@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Edit3, FileUp, Plus, Search, Trash2, X } from "lucide-react";
 import type { CertificationRecord } from "@/types/cms";
 import { useToast } from "@/components/providers/ToastProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { FormActionButtons } from "./FormActionButtons";
 
 interface CertForm {
   id?: string;
@@ -29,7 +30,7 @@ const EMPTY_CERT: CertForm = {
   displayOrder: 0,
 };
 
-export function CertificationsSection({ onMutated }: { onMutated: () => void }) {
+export function CertificationsSection({ onMutated, onPublishNow }: { onMutated: () => void; onPublishNow?: () => Promise<boolean> }) {
   const { toast } = useToast();
   const [items, setItems] = useState<CertificationRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,6 +38,8 @@ export function CertificationsSection({ onMutated }: { onMutated: () => void }) 
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<CertForm>(EMPTY_CERT);
   const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const publishOnSubmitRef = useRef(false);
   const [deleteTarget, setDeleteTarget] = useState<CertificationRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -82,7 +85,10 @@ export function CertificationsSection({ onMutated }: { onMutated: () => void }) 
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    const shouldPublish = publishOnSubmitRef.current;
+    publishOnSubmitRef.current = false;
     setSaving(true);
+    if (shouldPublish) setPublishing(true);
     try {
       const res = await fetch(form.id ? `/api/admin/certifications/${form.id}` : "/api/admin/certifications", {
         method: form.id ? "PUT" : "POST",
@@ -106,9 +112,16 @@ export function CertificationsSection({ onMutated }: { onMutated: () => void }) 
       setModalOpen(false);
       await load();
       onMutated();
-      toast(form.id ? "Certification updated in draft." : "Certification added to draft.", "success");
+      if (shouldPublish && onPublishNow) {
+        await onPublishNow();
+      } else {
+        toast(form.id ? "Certification updated in draft. Click Publish Changes to go live." : "Certification added to draft. Click Publish Changes to go live.", "success");
+      }
+    } catch {
+      toast("Network error while saving certification.", "error");
     } finally {
       setSaving(false);
+      setPublishing(false);
     }
   }
 
@@ -285,9 +298,10 @@ export function CertificationsSection({ onMutated }: { onMutated: () => void }) 
                 <div>
                   <label className="mb-1 block text-xs text-[var(--text-secondary)]">Verification URL</label>
                   <input
-                    type="url"
+                    type="text"
                     value={form.credentialUrl}
                     onChange={(e) => setForm({ ...form, credentialUrl: e.target.value })}
+                    placeholder="https://..."
                     className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm outline-none"
                   />
                 </div>
@@ -302,13 +316,16 @@ export function CertificationsSection({ onMutated }: { onMutated: () => void }) 
                 />
               </div>
             </div>
-            <div className="mt-6 flex justify-end gap-2">
-              <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-sm">
-                Cancel
-              </button>
-              <button type="submit" disabled={saving} className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-medium text-white">
-                {saving ? "Saving..." : "Save Draft"}
-              </button>
+            <div className="mt-6">
+              <FormActionButtons
+                saving={saving}
+                publishing={publishing}
+                onCancel={() => setModalOpen(false)}
+                hasPublishAction={Boolean(onPublishNow)}
+                onSelectPublishMode={(publish) => {
+                  publishOnSubmitRef.current = publish;
+                }}
+              />
             </div>
           </form>
         </div>

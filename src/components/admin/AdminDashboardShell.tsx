@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Award,
@@ -67,6 +66,11 @@ export function AdminDashboardShell({ admin }: { admin: AdminUser }) {
   const [discardOpen, setDiscardOpen] = useState(false);
   const [discarding, setDiscarding] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
+  const beforePublishRef = useRef<(() => Promise<boolean>) | null>(null);
+
+  const registerBeforePublish = useCallback((fn: (() => Promise<boolean>) | null) => {
+    beforePublishRef.current = fn;
+  }, []);
 
   const loadOverview = useCallback(async () => {
     try {
@@ -87,8 +91,7 @@ export function AdminDashboardShell({ admin }: { admin: AdminUser }) {
     loadOverview();
   }, [loadOverview]);
 
-  async function handlePublish() {
-    setPublishing(true);
+  const publishLiveNow = useCallback(async (): Promise<boolean> => {
     try {
       const res = await fetch("/api/admin/publish", {
         method: "POST",
@@ -98,10 +101,25 @@ export function AdminDashboardShell({ admin }: { admin: AdminUser }) {
       const data = await res.json();
       if (!res.ok) {
         toast(data.error || "Failed to publish changes.", "error");
-        return;
+        return false;
       }
       await loadOverview();
-      toast(`Portfolio v${data.settings.currentPublishVersion} published to live website!`, "success");
+      toast(`Portfolio v${data.settings.currentPublishVersion} is now live on your public site!`, "success");
+      return true;
+    } catch {
+      toast("Network error while publishing changes.", "error");
+      return false;
+    }
+  }, [loadOverview, toast]);
+
+  async function handlePublish() {
+    setPublishing(true);
+    try {
+      if (beforePublishRef.current) {
+        const ok = await beforePublishRef.current();
+        if (!ok) return;
+      }
+      await publishLiveNow();
     } finally {
       setPublishing(false);
     }
@@ -255,23 +273,25 @@ export function AdminDashboardShell({ admin }: { admin: AdminUser }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <Link
+              <a
                 href="/admin/preview"
                 target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-medium hover:border-blue-500/40"
               >
                 <Eye className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Preview Draft</span>
-              </Link>
+              </a>
 
-              <Link
+              <a
                 href="/"
                 target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-medium hover:border-blue-500/40"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Public Site</span>
-              </Link>
+              </a>
 
               {overview?.settings.hasUnpublishedChanges && (
                 <button
@@ -310,6 +330,28 @@ export function AdminDashboardShell({ admin }: { admin: AdminUser }) {
           </div>
         </header>
 
+        {(overview?.settings.hasUnpublishedChanges || (overview?.draftResumeCount ?? 0) > 0) && (
+          <div className="border-b border-amber-500/25 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-200 sm:px-6">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+              <span>
+                {overview?.settings.hasUnpublishedChanges
+                  ? `Draft edits are saved but NOT live on your public site yet (still showing v${overview.settings.currentPublishVersion}).`
+                  : `${overview?.draftResumeCount} draft resume uploaded — open Resume Management and click Publish Resume to make it active.`}
+              </span>
+              {overview?.settings.hasUnpublishedChanges && (
+                <button
+                  type="button"
+                  onClick={handlePublish}
+                  disabled={publishing}
+                  className="rounded-lg bg-amber-600 px-3 py-1 font-medium text-white hover:bg-amber-500 disabled:opacity-60"
+                >
+                  {publishing ? "Publishing..." : "Publish Live Now"}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Active Section Body */}
         <main key={refreshTick} className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">
           {activeTab === "overview" && (
@@ -320,16 +362,30 @@ export function AdminDashboardShell({ admin }: { admin: AdminUser }) {
               onPublish={handlePublish}
             />
           )}
-          {activeTab === "profile" && <ProfileSection onMutated={loadOverview} />}
+          {activeTab === "profile" && (
+            <ProfileSection
+              onMutated={loadOverview}
+              onPublishNow={publishLiveNow}
+              registerBeforePublish={registerBeforePublish}
+            />
+          )}
           {activeTab === "resume" && <ResumeSection onMutated={loadOverview} />}
-          {activeTab === "projects" && <ProjectsSection onMutated={loadOverview} />}
-          {activeTab === "skills" && <SkillsSection onMutated={loadOverview} />}
-          {activeTab === "education" && <EducationSection onMutated={loadOverview} />}
-          {activeTab === "experience" && <ExperienceSection onMutated={loadOverview} />}
-          {activeTab === "certifications" && <CertificationsSection onMutated={loadOverview} />}
-          {activeTab === "social" && <SocialLinksSection onMutated={loadOverview} />}
+          {activeTab === "projects" && <ProjectsSection onMutated={loadOverview} onPublishNow={publishLiveNow} />}
+          {activeTab === "skills" && <SkillsSection onMutated={loadOverview} onPublishNow={publishLiveNow} />}
+          {activeTab === "education" && <EducationSection onMutated={loadOverview} onPublishNow={publishLiveNow} />}
+          {activeTab === "experience" && <ExperienceSection onMutated={loadOverview} onPublishNow={publishLiveNow} />}
+          {activeTab === "certifications" && (
+            <CertificationsSection onMutated={loadOverview} onPublishNow={publishLiveNow} />
+          )}
+          {activeTab === "social" && <SocialLinksSection onMutated={loadOverview} onPublishNow={publishLiveNow} />}
           {activeTab === "messages" && <MessagesSection onMutated={loadOverview} />}
-          {activeTab === "settings" && <SettingsSection onMutated={loadOverview} />}
+          {activeTab === "settings" && (
+            <SettingsSection
+              onMutated={loadOverview}
+              onPublishNow={publishLiveNow}
+              registerBeforePublish={registerBeforePublish}
+            />
+          )}
         </main>
       </div>
 
