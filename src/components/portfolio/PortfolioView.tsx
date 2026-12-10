@@ -31,13 +31,12 @@ import {
   Sun,
   Terminal,
   X,
-  ZoomIn,
 } from "lucide-react";
 import type { PublishedPortfolioPayload, SocialLinkRecord } from "@/types/cms";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import { GitHubShowcase } from "./GitHubShowcase";
-import { ProfilePhoto3DModal } from "./ProfilePhoto3DModal";
+import { Hover3DProfileAvatar } from "./Hover3DProfileAvatar";
 import { TechLogo } from "@/components/ui/TechLogo";
 
 function renderSocialIcon(iconKey: string) {
@@ -81,7 +80,6 @@ export function PortfolioView({
   const [projectFilter, setProjectFilter] = useState<"all" | "featured">("all");
   const [techFilter, setTechFilter] = useState<string>("All");
   const [certPreviewUrl, setCertPreviewUrl] = useState<{ title: string; url: string } | null>(null);
-  const [profileZoomOpen, setProfileZoomOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   // Contact form state
@@ -368,7 +366,7 @@ export function PortfolioView({
               transition={{ duration: 0.5, delay: 0.1 }}
               className="lg:col-span-5"
             >
-              <div className="surface-card relative overflow-hidden rounded-3xl p-6 shadow-2xl">
+              <div className="surface-card relative rounded-3xl p-6 shadow-2xl">
                 <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-rose-500/70" />
@@ -379,40 +377,14 @@ export function PortfolioView({
                 </div>
 
                 <div className="mt-5 flex items-center gap-4">
-                  {profile.profileImageUrl ? (
-                    <button
-                      type="button"
-                      onClick={() => setProfileZoomOpen(true)}
-                      aria-label="Zoom profile photo in 3D"
-                      title="Click to inspect in 3D"
-                      className="group relative h-16 w-16 shrink-0 cursor-zoom-in overflow-hidden rounded-2xl border border-white/70 shadow-md transition-transform duration-300 hover:scale-105 hover:-rotate-2 dark:border-white/15"
-                    >
-                      <img
-                        src={profile.profileImageUrl}
-                        alt={profile.fullName}
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-110"
-                      />
-                      <span className="absolute inset-0 flex items-center justify-center bg-slate-950/40 opacity-0 transition group-hover:opacity-100">
-                        <ZoomIn className="h-4 w-4 text-white" />
-                      </span>
-                    </button>
-                  ) : (
-                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600/20 to-indigo-600/20 border border-blue-500/30 font-mono text-lg font-bold text-blue-600 dark:text-blue-400">
-                      KC
-                    </div>
-                  )}
+                  <Hover3DProfileAvatar imageUrl={profile.profileImageUrl} fullName={profile.fullName} />
                   <div>
                     <h2 className="text-lg font-semibold">{profile.fullName}</h2>
                     <p className="text-xs text-[var(--text-secondary)]">{profile.location}</p>
-                    {profile.profileImageUrl && (
-                      <button
-                        type="button"
-                        onClick={() => setProfileZoomOpen(true)}
-                        className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:underline dark:text-blue-400"
-                      >
-                        <ZoomIn className="h-3 w-3" />
-                        <span>View 3D Photo</span>
-                      </button>
+                    {profile.roleTitle && (
+                      <p className="mt-0.5 text-[11px] font-medium text-blue-600 dark:text-blue-400">
+                        {profile.roleTitle}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -609,12 +581,14 @@ export function PortfolioView({
                   className="surface-card group flex flex-col overflow-hidden rounded-3xl transition hover:border-blue-500/40"
                 >
                   {/* Large Visual Presentation */}
-                  <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                  <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--border-subtle)] bg-white dark:bg-slate-900">
                     {project.imageUrl ? (
                       <img
                         src={project.imageUrl}
                         alt={`${project.title} screenshot`}
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                        decoding="sync"
+                        loading="eager"
+                        className="h-full w-full object-cover object-top"
                       />
                     ) : (
                       <div className="flex h-full w-full flex-col justify-between p-6 bg-gradient-to-br from-blue-50/90 via-white/80 to-indigo-100/80 dark:from-slate-900 dark:via-slate-900 dark:to-blue-950/60">
@@ -1032,18 +1006,6 @@ export function PortfolioView({
             </div>
           </div>
         </footer>
-
-        {/* 3D Profile Image Zoom Modal */}
-        {profile.profileImageUrl && (
-          <ProfilePhoto3DModal
-            open={profileZoomOpen}
-            imageUrl={profile.profileImageUrl}
-            fullName={profile.fullName}
-            roleTitle={profile.roleTitle}
-            location={profile.location}
-            onClose={() => setProfileZoomOpen(false)}
-          />
-        )}
 
         {/* Certificate Asset Modal */}
         {certPreviewUrl && (
