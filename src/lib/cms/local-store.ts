@@ -34,6 +34,7 @@ import { attachMediaUrls, buildPortfolioPayload, isPathReferencedInPayload } fro
 import type { CmsStore } from "./types";
 
 interface LocalAdminRecord extends AdminUser {
+  username?: string;
   passwordHash: string;
 }
 
@@ -219,11 +220,16 @@ export class LocalCmsStore implements CmsStore {
     return admin ? this.stripHash(admin) : null;
   }
 
-  async loginAdmin(email: string, password: string): Promise<AdminUser> {
+  async loginAdmin(identifier: string, password: string): Promise<AdminUser> {
     const db = readDb();
-    const admin = db.admins.find((a) => a.email.toLowerCase() === email.trim().toLowerCase() && a.isActive);
+    const clean = identifier.trim().toLowerCase();
+    const admin = db.admins.find(
+      (a) =>
+        a.isActive &&
+        (a.email.toLowerCase() === clean || (a.username && a.username.toLowerCase() === clean))
+    );
     if (!admin || !verifyPassword(password, admin.passwordHash)) {
-      throw new Error("Invalid email or password.");
+      throw new Error("Invalid username/email or password.");
     }
     await this.setSessionCookie(admin);
     return this.stripHash(admin);

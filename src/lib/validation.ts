@@ -13,7 +13,7 @@ export const MAX_RESUME_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export const loginSchema = z.object({
-  email: z.string().trim().email("Please enter a valid email address."),
+  email: z.string().trim().min(2, "Please enter your username or email address.").max(180),
   password: z.string().min(1, "Password is required."),
 });
 

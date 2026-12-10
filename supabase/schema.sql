@@ -22,6 +22,7 @@ $$;
 create table if not exists public.admin_profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text not null unique,
+  username text unique,
   full_name text not null,
   role text not null default 'admin' check (role in ('admin')),
   is_active boolean not null default true,

@@ -100,18 +100,18 @@ export default function AdminLoginPage() {
           <form onSubmit={handleSubmit} className="mt-7 space-y-4">
             <div>
               <label htmlFor="admin-email" className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
-                Admin Email
+                Username or Email
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[var(--text-secondary)]" />
                 <input
                   id="admin-email"
-                  type="email"
+                  type="text"
                   required
-                  autoComplete="email"
+                  autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@yourdomain.com"
+                  placeholder="Enter username or email"
                   className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-3.5 text-sm outline-none focus:border-blue-500"
                 />
               </div>

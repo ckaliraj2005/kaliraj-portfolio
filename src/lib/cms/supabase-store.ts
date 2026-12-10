@@ -325,14 +325,29 @@ export class SupabaseCmsStore implements CmsStore {
     };
   }
 
-  async loginAdmin(email: string, password: string): Promise<AdminUser> {
+  async loginAdmin(identifier: string, password: string): Promise<AdminUser> {
+    const clean = identifier.trim().toLowerCase();
+    let targetEmail = clean;
+    if (!clean.includes("@")) {
+      const { data: byUsername } = await this.svc()
+        .from("admin_profiles")
+        .select("email")
+        .ilike("username", clean)
+        .eq("is_active", true)
+        .maybeSingle();
+      if (!byUsername?.email) {
+        throw new Error("Invalid username/email or password.");
+      }
+      targetEmail = String(byUsername.email).toLowerCase();
+    }
+
     const authClient = await createSupabaseServerAuthClient();
     const { data, error } = await authClient.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
+      email: targetEmail,
       password,
     });
     if (error || !data.user) {
-      throw new Error("Invalid email or password.");
+      throw new Error("Invalid username/email or password.");
     }
 
     const { data: adminRow } = await this.svc()
