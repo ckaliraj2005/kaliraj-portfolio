@@ -103,6 +103,27 @@ export function createInitialSeedState(nowIso: string) {
 
   const projects: ProjectRecord[] = [
     {
+      id: "proj-0",
+      title: "Developer Portfolio & Admin CMS",
+      slug: "developer-portfolio-admin-cms",
+      summary:
+        "Full-stack Next.js portfolio and centralized CMS with draft/publish workflow, PDF resume management, and Supabase RLS.",
+      description:
+        "Built a full-stack personal developer portfolio and secure Admin CMS featuring role-protected authentication, versioned PDF resume upload/preview/publishing, draft-vs-published isolation, and Supabase PostgreSQL + Storage integration.",
+      technologies: ["Next.js", "TypeScript", "React.js", "PostgreSQL", "Tailwind CSS"],
+      imagePath: "/images/projects/portfolio-cms.jpg",
+      imageUrl: "/images/projects/portfolio-cms.jpg",
+      githubUrl: "https://github.com/ckaliraj2005/kaliraj-portfolio",
+      liveDemoUrl: null,
+      projectDate: "Dec 2026",
+      projectStatus: "Production",
+      featured: true,
+      displayOrder: 1,
+      status: "published",
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    },
+    {
       id: "proj-1",
       title: "Enterprise Billing & Invoicing System",
       slug: "enterprise-billing-invoicing-system",

@@ -29,9 +29,24 @@ select
   'published'
 where not exists (select 1 from public.portfolio_profile);
 
--- 2. Projects (6 verified projects with dates, screenshots, and real GitHub links)
+-- 2. Projects (7 verified projects with dates, screenshots, and real GitHub links)
 insert into public.projects (title, slug, summary, description, technologies, image_path, github_url, live_demo_url, project_date, project_status, featured, display_order, status)
 select * from (values
+  (
+    'Developer Portfolio & Admin CMS',
+    'developer-portfolio-admin-cms',
+    'Full-stack Next.js portfolio and centralized CMS with draft/publish workflow, PDF resume management, and Supabase RLS.',
+    'Built a full-stack personal developer portfolio and secure Admin CMS featuring role-protected authentication, versioned PDF resume upload/preview/publishing, draft-vs-published isolation, and Supabase PostgreSQL + Storage integration.',
+    array['Next.js', 'TypeScript', 'React.js', 'PostgreSQL', 'Tailwind CSS'],
+    '/images/projects/portfolio-cms.jpg',
+    'https://github.com/ckaliraj2005/kaliraj-portfolio',
+    null,
+    'Dec 2026',
+    'Production',
+    true,
+    1,
+    'published'
+  ),
   (
     'Enterprise Billing & Invoicing System',
     'enterprise-billing-invoicing-system',
