@@ -70,7 +70,7 @@ export function Hover3DProfileAvatar({ imageUrl, fullName }: Hover3DProfileAvata
                 updateFromRect(zoomedRef.current.getBoundingClientRect(), e.clientX, e.clientY);
               }
             }}
-            className="absolute -left-6 -top-8 z-50 h-80 w-64 origin-top-left sm:h-[360px] sm:w-72"
+            className="absolute left-0 -top-4 z-50 h-72 w-60 origin-top-left sm:-left-6 sm:-top-8 sm:h-[360px] sm:w-72"
             style={{
               transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
               transition: "transform 70ms ease-out",

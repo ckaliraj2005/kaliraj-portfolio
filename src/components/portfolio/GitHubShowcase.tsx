@@ -61,8 +61,8 @@ export function GitHubShowcase({
   const profileUrl = data?.profile?.htmlUrl || fallbackUrl || `https://github.com/${username}`;
 
   return (
-    <section id="github" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <section id="github" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+      <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-blue-500">Open Source & Code</p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">GitHub Activity</h2>

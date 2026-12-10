@@ -29,7 +29,6 @@ import {
   Phone,
   Send,
   ShieldCheck,
-  Sparkles,
   Sun,
   Terminal,
   User,
@@ -177,7 +176,7 @@ export function PortfolioView({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-blue-500/30">
+      <div className="min-h-screen overflow-x-clip bg-[var(--bg-primary)] text-[var(--text-primary)] selection:bg-blue-500/30">
         {isPreviewMode && (
           <div className="sticky top-0 z-50 border-b border-amber-500/30 bg-amber-500/15 px-4 py-2 text-center text-xs font-medium text-amber-800 dark:text-amber-200 backdrop-blur-md">
             Draft Preview Mode — Unpublished edits are visible only to you until you click Publish in the Admin Dashboard.
@@ -284,9 +283,9 @@ export function PortfolioView({
         </header>
 
         {/* Hero Section */}
-        <section id="home" className="relative overflow-hidden">
+        <section id="home" className="relative">
           <div className="ambient-glow pointer-events-none absolute inset-0" />
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-12 lg:py-28">
+          <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 pb-14 pt-10 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:py-28">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -294,43 +293,43 @@ export function PortfolioView({
               className="lg:col-span-7"
             >
               {settings.showAvailabilityBadge && profile.isAvailable && profile.availabilityStatus && (
-                <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 sm:mb-6 sm:px-3.5 sm:text-xs">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500 animate-pulse" />
                   <span>{profile.availabilityStatus}</span>
                 </div>
               )}
 
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400 sm:text-sm">
+              <p className="font-mono text-xs uppercase tracking-[0.18em] text-blue-600 dark:text-blue-400 sm:text-sm">
                 {profile.roleTitle}
               </p>
 
-              <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl lg:leading-[1.08]">
+              <h1 className="mt-3 text-3xl font-bold tracking-tight sm:mt-4 sm:text-5xl lg:text-6xl lg:leading-[1.08]">
                 {profile.heroHeading}
               </h1>
 
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:mt-6 sm:text-lg">
                 {profile.heroDescription}
               </p>
 
-              <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-[var(--text-secondary)]">
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--text-secondary)] sm:text-sm">
                 {profile.location && (
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                    <MapPin className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
                     {profile.location}
                   </span>
                 )}
                 {profile.educationSummary && (
                   <span className="inline-flex items-center gap-1.5">
-                    <GraduationCap className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                    <GraduationCap className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
                     {profile.educationSummary}
                   </span>
                 )}
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
                 <a
                   href="#projects"
-                  className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-medium text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-medium text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500 sm:px-5 sm:text-sm"
                 >
                   <span>Explore Projects</span>
                   <ArrowRight className="h-4 w-4" />
@@ -347,7 +346,7 @@ export function PortfolioView({
                     <FileDown className="h-5 w-5" />
                   </a>
                 ) : (
-                  <span className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] px-5 py-3 text-sm text-[var(--text-secondary)] opacity-60">
+                  <span className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] px-4 text-xs text-[var(--text-secondary)] opacity-60 sm:text-sm">
                     <FileText className="h-4 w-4" />
                     <span>Resume Coming Soon</span>
                   </span>
@@ -355,7 +354,7 @@ export function PortfolioView({
 
                 <a
                   href="#contact"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] px-5 py-3 text-sm font-medium text-[var(--text-secondary)] transition hover:border-[var(--text-primary)]/30 hover:text-[var(--text-primary)]"
+                  className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--text-primary)]/30 hover:text-[var(--text-primary)] sm:px-5 sm:text-sm"
                 >
                   <span>Contact Me</span>
                 </a>
@@ -448,20 +447,20 @@ export function PortfolioView({
         </section>
 
         {/* About Me */}
-        <section id="about" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="mb-10">
+        <section id="about" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+          <div className="mb-8 sm:mb-10">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-blue-500">Background</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">About Me</h2>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-12">
-            <div className="surface-card rounded-3xl p-7 lg:col-span-7">
-              <h3 className="text-lg font-semibold leading-snug">{profile.aboutIntro}</h3>
-              <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+          <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
+            <div className="surface-card rounded-3xl p-5 sm:p-7 lg:col-span-7">
+              <h3 className="text-base font-semibold leading-snug sm:text-lg">{profile.aboutIntro}</h3>
+              <p className="mt-3.5 text-sm leading-relaxed text-[var(--text-secondary)] sm:mt-4 sm:text-base">
                 {profile.aboutDescription}
               </p>
               {profile.developmentJourney && (
-                <div className="mt-6 border-t border-[var(--border-subtle)] pt-5">
+                <div className="mt-5 border-t border-[var(--border-subtle)] pt-5 sm:mt-6">
                   <h4 className="flex items-center gap-2 text-sm font-semibold">
                     <Terminal className="h-4 w-4 text-blue-500" />
                     <span>Development Journey</span>
@@ -473,20 +472,17 @@ export function PortfolioView({
               )}
             </div>
 
-            <div className="flex flex-col gap-6 lg:col-span-5">
+            <div className="flex flex-col gap-5 sm:gap-6 lg:col-span-5">
               {profile.careerObjectives && (
-                <div className="surface-card rounded-3xl p-6">
-                  <h4 className="flex items-center gap-2 text-sm font-semibold">
-                    <Sparkles className="h-4 w-4 text-indigo-400" />
-                    <span>Career Objectives</span>
-                  </h4>
+                <div className="surface-card rounded-3xl p-5 sm:p-6">
+                  <h4 className="text-sm font-semibold">Career Objectives</h4>
                   <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
                     {profile.careerObjectives}
                   </p>
                 </div>
               )}
               {profile.technicalInterests && (
-                <div className="surface-card rounded-3xl p-6">
+                <div className="surface-card rounded-3xl p-5 sm:p-6">
                   <h4 className="flex items-center gap-2 text-sm font-semibold">
                     <Code2 className="h-4 w-4 text-blue-500" />
                     <span>Technical Interests</span>
@@ -501,8 +497,8 @@ export function PortfolioView({
         </section>
 
         {/* Technical Skills */}
-        <section id="skills" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="mb-10">
+        <section id="skills" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+          <div className="mb-8 sm:mb-10">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-blue-500">Capabilities</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Technical Skills</h2>
             <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
@@ -510,9 +506,9 @@ export function PortfolioView({
             </p>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
             {groupedSkills.map(([category, items]) => (
-              <div key={category} className="surface-card rounded-2xl p-6">
+              <div key={category} className="surface-card rounded-2xl p-5 sm:p-6">
                 <div className="flex items-center gap-2.5">
                   <Layers className="h-4 w-4 text-blue-500" />
                   <h3 className="text-sm font-semibold">{category}</h3>
@@ -534,8 +530,8 @@ export function PortfolioView({
         </section>
 
         {/* Featured Projects */}
-        <section id="projects" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <section id="projects" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+          <div className="mb-6 flex flex-col justify-between gap-4 sm:mb-8 md:flex-row md:items-end">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-blue-500">Selected Work</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Projects</h2>
@@ -545,7 +541,7 @@ export function PortfolioView({
               <button
                 type="button"
                 onClick={() => setProjectFilter("all")}
-                className={`rounded-xl px-3.5 py-1.5 text-xs font-medium transition ${
+                className={`rounded-xl px-3.5 py-2 text-xs font-medium transition ${
                   projectFilter === "all"
                     ? "bg-blue-600 text-white"
                     : "border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -556,7 +552,7 @@ export function PortfolioView({
               <button
                 type="button"
                 onClick={() => setProjectFilter("featured")}
-                className={`rounded-xl px-3.5 py-1.5 text-xs font-medium transition ${
+                className={`rounded-xl px-3.5 py-2 text-xs font-medium transition ${
                   projectFilter === "featured"
                     ? "bg-blue-600 text-white"
                     : "border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -567,17 +563,17 @@ export function PortfolioView({
             </div>
           </div>
 
-          {/* Tech Filter Bar */}
+          {/* Tech Filter Bar (swipeable single row on mobile) */}
           {allTechTags.length > 2 && (
-            <div className="mb-8 flex flex-wrap gap-2">
+            <div className="no-scrollbar mb-7 flex gap-2 overflow-x-auto pb-1 sm:mb-8 sm:flex-wrap sm:overflow-visible">
               {allTechTags.map((tag) => (
                 <button
                   key={tag}
                   type="button"
                   onClick={() => setTechFilter(tag)}
-                  className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
+                  className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                     techFilter === tag
-                      ? "border border-blue-500/50 bg-blue-500/15 text-blue-400"
+                      ? "border border-blue-500/50 bg-blue-500/15 text-blue-600 dark:text-blue-400"
                       : "border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -693,16 +689,16 @@ export function PortfolioView({
         </section>
 
         {/* Experience & Education */}
-        <section id="experience" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="grid gap-12 lg:grid-cols-2">
+        <section id="experience" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+          <div className="grid gap-10 lg:grid-cols-2 lg:gap-12">
             {/* Experience Column */}
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-blue-500">Career & Training</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Experience</h2>
-              <div className="mt-8 space-y-5">
+              <div className="mt-6 space-y-4 sm:mt-8 sm:space-y-5">
                 {experience.map((exp) => (
-                  <div key={exp.id} className="surface-card rounded-2xl p-6">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div key={exp.id} className="surface-card rounded-2xl p-5 sm:p-6">
+                    <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
                       <div>
                         <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-500/10 px-2.5 py-0.5 font-mono text-[11px] uppercase text-blue-600 dark:text-blue-400">
                           <Briefcase className="h-3 w-3" />
@@ -736,10 +732,10 @@ export function PortfolioView({
             <div id="education">
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">Academic Background</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Education</h2>
-              <div className="mt-8 space-y-5">
+              <div className="mt-6 space-y-4 sm:mt-8 sm:space-y-5">
                 {education.map((edu) => (
-                  <div key={edu.id} className="surface-card rounded-2xl p-6">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div key={edu.id} className="surface-card rounded-2xl p-5 sm:p-6">
+                    <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
                       <div>
                         <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-500/10 px-2.5 py-0.5 font-mono text-[11px] uppercase text-indigo-600 dark:text-indigo-400">
                           <GraduationCap className="h-3 w-3" />
@@ -757,7 +753,7 @@ export function PortfolioView({
                     </div>
                     <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">{edu.description}</p>
                     {edu.gradeOrScore && (
-                      <p className="mt-2 font-mono text-xs text-blue-400">Score: {edu.gradeOrScore}</p>
+                      <p className="mt-2 font-mono text-xs text-blue-600 dark:text-blue-400">Score: {edu.gradeOrScore}</p>
                     )}
                   </div>
                 ))}
@@ -821,8 +817,8 @@ export function PortfolioView({
         )}
 
         {/* Contact Section */}
-        <section id="contact" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="mb-10">
+        <section id="contact" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+          <div className="mb-8 sm:mb-10">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-blue-500">Get In Touch</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Contact Me</h2>
             <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">

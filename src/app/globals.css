@@ -87,3 +87,12 @@ body {
 .ambient-glow {
   background: radial-gradient(680px circle at 50% 0%, rgba(59, 130, 246, 0.13), transparent 72%);
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
